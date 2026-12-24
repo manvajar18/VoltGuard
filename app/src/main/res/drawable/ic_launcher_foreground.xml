@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Precision chamfered Guard shield (strictly inside 66x66 adaptive safe zone) -->
+    <path
+        android:fillColor="#18191B"
+        android:pathData="M54,27 L74,34 C75.8,34.6 77,36.2 77,38.1 L77,53 C77,65.8 67.6,75.5 54,80.8 C40.4,75.5 31,65.8 31,53 L31,38.1 C31,36.2 32.2,34.6 34,34 Z"
+        android:strokeWidth="2.6"
+        android:strokeColor="#EDEDED"
+        android:strokeLineJoin="round" />
+
+    <!-- Subtle inner emerald bezel -->
+    <path
+        android:pathData="M54,31.2 L71,37.2 C72.2,37.6 73,38.7 73,40 L73,52.6 C73,62.9 65.2,71.2 54,75.8 C42.8,71.2 35,62.9 35,52.6 L35,40 C35,38.7 35.8,37.6 37,37.2 Z"
+        android:strokeWidth="0.95"
+        android:strokeColor="#4D4CC38A"
+        android:strokeLineJoin="round" />
+
+    <!-- Signature bench status dot at shield crown -->
+    <path
+        android:fillColor="#4CC38A"
+        android:pathData="M54,32.1 A1.7,1.7 0 1,1 53.99,32.1 Z" />
+
+    <!-- Centered emerald Volt bolt -->
+    <path
+        android:fillColor="#4CC38A"
+        android:pathData="M57,38 L45.5,54.6 L53.4,54.6 L51,69.2 L62.5,51.4 L54.6,51.4 Z" />
+
+    <!-- Symmetric oscilloscope baseline leads -->
+    <path
+        android:pathData="M37.5,53 L43.5,53 M64.5,53 L70.5,53"
+        android:strokeWidth="2.2"
+        android:strokeColor="#EDEDED"
+        android:strokeLineCap="round" />
+</vector>

@@ -1,0 +1,40 @@
+# Gradle & Android build outputs
+.gradle/
+**/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+
+# Keystores & signing secrets (NEVER commit!)
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+signing.properties
+
+# Exported APKs / bundles (attach to GitHub Releases instead)
+*.apk
+*.aab
+*.ap_
+
+# Room schema temp & logs
+*.log
+hs_err_pid*
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Misc
+*.tmp
+*.bak

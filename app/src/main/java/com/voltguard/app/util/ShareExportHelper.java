@@ -56,12 +56,36 @@ public final class ShareExportHelper {
         }
     }
 
+    public static void pruneOldExports(Context context, long maxAgeMs) {
+        File dir = new File(context.getCacheDir(), EXPORT_DIR);
+        File[] files = dir.listFiles();
+        if (files == null) {
+            return;
+        }
+        long cutoff = System.currentTimeMillis() - Math.max(0L, maxAgeMs);
+        for (File f : files) {
+            if (f.isFile() && f.lastModified() < cutoff) {
+                // Best-effort cleanup of stale shared CSV/PNG cache files.
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            }
+        }
+    }
+
+    public static void clearAllExports(Context context) {
+        pruneOldExports(context, 0L);
+    }
+
     private static File prepareFile(Context context, String fileName) throws IOException {
         File dir = new File(context.getCacheDir(), EXPORT_DIR);
         if (!dir.exists() && !dir.mkdirs()) {
             throw new IOException("Could not create export directory");
         }
-        return new File(dir, fileName);
+        String safeName = new File(fileName == null ? "export" : fileName).getName();
+        if (safeName.isEmpty() || ".".equals(safeName) || "..".equals(safeName)) {
+            throw new IOException("Invalid export file name");
+        }
+        return new File(dir, safeName);
     }
 
     private static void launchShare(Context context, File file, String mimeType, String chooserTitle) {

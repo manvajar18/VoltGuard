@@ -32,4 +32,7 @@ public interface ChargeSessionDao {
 
     @Query("DELETE FROM charge_sessions WHERE id = :id")
     void deleteByIdSync(long id);
+
+    @Query("DELETE FROM charge_sessions")
+    void deleteAllSync();
 }

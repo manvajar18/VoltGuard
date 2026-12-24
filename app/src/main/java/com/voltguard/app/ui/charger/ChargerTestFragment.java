@@ -2,6 +2,7 @@ package com.voltguard.app.ui.charger;
 
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.text.InputFilter;
 import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -167,11 +168,13 @@ public final class ChargerTestFragment extends Fragment implements ChargerProfil
         final EditText etName = new EditText(requireContext());
         etName.setHint(R.string.charger_save_name_hint);
         etName.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        etName.setFilters(new InputFilter[]{new InputFilter.LengthFilter(64)});
         container.addView(etName);
 
         final EditText etWatts = new EditText(requireContext());
         etWatts.setHint(R.string.charger_save_watts_hint);
         etWatts.setInputType(InputType.TYPE_CLASS_NUMBER);
+        etWatts.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
         container.addView(etWatts);
 
         new MaterialAlertDialogBuilder(requireContext())

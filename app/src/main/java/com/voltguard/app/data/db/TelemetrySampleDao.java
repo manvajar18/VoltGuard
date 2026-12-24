@@ -21,4 +21,7 @@ public interface TelemetrySampleDao {
 
     @Query("SELECT COUNT(*) FROM telemetry_samples")
     int countAllSync();
+
+    @Query("DELETE FROM telemetry_samples")
+    void deleteAllSync();
 }

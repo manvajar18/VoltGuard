@@ -53,6 +53,12 @@
     <string name="settings_cccv_reset_done">CC→CV curve reset to default</string>
     <string name="settings_section_oem">Keep background logging alive</string>
     <string name="settings_open_app_info">App battery info</string>
+    <string name="settings_section_privacy">Privacy &amp; safety</string>
+    <string name="settings_privacy_body">All measurements stay on this device. VoltSecurity has zero internet permission, zero ads, and zero accounts. Readings are best-effort estimates based on your phone sensors — not certified electrical or fire-safety equipment. Stop using any swollen, damaged, or unusually hot charger or cable immediately.</string>
+    <string name="settings_delete_all">Delete all local data</string>
+    <string name="settings_delete_all_title">Delete all local data?</string>
+    <string name="settings_delete_all_desc">Permanently removes every saved charge session, raw sample, charger profile, learned curve, calibration setting, and cached CSV/PNG export from this phone.</string>
+    <string name="settings_delete_all_done">All local data deleted</string>
     <string name="scope_scrubbing">Scrubbing</string>
     <string name="scope_ch_power">Power</string>
     <string name="scope_ch_current">Current</string>

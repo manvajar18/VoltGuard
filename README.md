@@ -60,6 +60,9 @@ $bt = "$env:ANDROID_HOME\build-tools\36.0.0"
 
 ## Documentation
 - **[docs/VoltSecurity_User_Guide.pdf](docs/VoltSecurity_User_Guide.pdf)** — Simple 6-page plain-English user handbook (what VoltSecurity does, real phone screenshots, how-to guides, FAQ & privacy).
+- [PRIVACY_POLICY.md](PRIVACY_POLICY.md) — Local-only privacy policy, DPDP Act 2023 / GDPR alignment, permission table & safety disclaimer.
+- [SECURITY.md](SECURITY.md) — Security guarantees and private vulnerability reporting instructions.
+- [LICENSE](LICENSE) — Source-available copyright notice (all rights reserved).
 - [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) — Complete Day-1 architecture, package structure, Gradle blueprint, Room schema, and phase verification gates.
 - [docs/DESIGN_TOKENS.md](docs/DESIGN_TOKENS.md) — Daylight Summer & Dark Oscilloscope palette, typography, thresholds, and 4-tab layout spec.
 - [docs/PHASE_LOG.md](docs/PHASE_LOG.md) — Commit-by-commit phase audit trail and local environment findings.

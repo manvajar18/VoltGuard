@@ -383,5 +383,49 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Privacy & Safety Notice + Erasure -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/settings_section_privacy"
+            android:textColor="@color/vg_text_secondary"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card_hairline"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="2dp"
+                android:text="@string/settings_privacy_body"
+                android:textColor="@color/vg_text_secondary"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDeleteAllData"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginTop="12dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/settings_delete_all"
+                android:textAllCaps="false"
+                android:textColor="@color/vg_negative"
+                android:textSize="12sp"
+                app:backgroundTint="@color/vg_surface_raised"
+                app:cornerRadius="8dp"
+                app:strokeColor="@color/vg_hairline"
+                app:strokeWidth="1dp" />
+        </LinearLayout>
+
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

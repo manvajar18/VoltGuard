@@ -222,6 +222,10 @@ public final class PrefsStore {
                 .apply();
     }
 
+    public void clearAll() {
+        prefs.edit().clear().apply();
+    }
+
     private static OemCalibrationRules.UnitMode parseUnit(String value) {
         if (value == null) {
             return OemCalibrationRules.UnitMode.UNKNOWN;

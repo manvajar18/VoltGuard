@@ -142,6 +142,26 @@ public final class BatteryRepository {
         return db.telemetrySampleDao().countAllSync();
     }
 
+    /** Permanently erases all local Room records, pending buffer, preferences, and cached exports. */
+    public void clearAllLocalDataAsync(Context context, Runnable onComplete) {
+        synchronized (batchLock) {
+            pendingSamples.clear();
+        }
+        final Context appCtx = context.getApplicationContext();
+        dbExecutor.execute(() -> {
+            db.runInTransaction(() -> {
+                db.telemetrySampleDao().deleteAllSync();
+                db.chargeSessionDao().deleteAllSync();
+                db.chargerProfileDao().deleteAllSync();
+            });
+            prefsStore.clearAll();
+            com.voltguard.app.util.ShareExportHelper.clearAllExports(appCtx);
+            if (onComplete != null) {
+                onComplete.run();
+            }
+        });
+    }
+
     private List<TelemetrySampleEntity> drainPending() {
         synchronized (batchLock) {
             if (pendingSamples.isEmpty()) {

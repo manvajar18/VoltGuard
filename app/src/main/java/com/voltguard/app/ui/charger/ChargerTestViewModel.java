@@ -191,8 +191,12 @@ public final class ChargerTestViewModel extends AndroidViewModel {
         }
 
         ChargerProfileEntity entity = new ChargerProfileEntity();
-        entity.name = (name == null || name.trim().isEmpty()) ? "Charger test" : name.trim();
-        entity.ratedWatts = Math.max(0, ratedWatts);
+        String safeName = (name == null || name.trim().isEmpty()) ? "Charger test" : name.trim();
+        if (safeName.length() > 64) {
+            safeName = safeName.substring(0, 64);
+        }
+        entity.name = safeName;
+        entity.ratedWatts = Math.max(0, Math.min(1000, ratedWatts));
         entity.avgMeasuredWatts = current.avgWatts;
         entity.peakWatts = current.peakWatts;
         entity.avgVoltageMv = current.avgVoltageMv;

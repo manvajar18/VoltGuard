@@ -131,6 +131,26 @@ public final class SettingsActivity extends AppCompatActivity {
         binding.btnOpenAppBattery.setOnClickListener(v -> openAppSettings());
         binding.btnSettingsDiag.setOnClickListener(v ->
                 startActivity(new Intent(this, RawDiagnosticsActivity.class)));
+        binding.btnDeleteAllData.setOnClickListener(v -> confirmDeleteAllData());
+    }
+
+    private void confirmDeleteAllData() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_delete_all_title)
+                .setMessage(R.string.settings_delete_all_desc)
+                .setNegativeButton(R.string.diag_cancel, null)
+                .setPositiveButton(R.string.history_delete_confirm, (d, w) -> {
+                    ChargingMonitorService.stop(this);
+                    VoltGuardApp.getRepository(this).clearAllLocalDataAsync(this, () ->
+                            runOnUiThread(() -> {
+                                bindInitialValues();
+                                Toast.makeText(
+                                        this,
+                                        R.string.settings_delete_all_done,
+                                        Toast.LENGTH_SHORT).show();
+                            }));
+                })
+                .show();
     }
 
     private void refreshThermalSummary() {

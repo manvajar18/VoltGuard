@@ -26,4 +26,7 @@ public interface ChargerProfileDao {
 
     @Query("DELETE FROM charger_profiles WHERE id = :id")
     void deleteByIdSync(long id);
+
+    @Query("DELETE FROM charger_profiles")
+    void deleteAllSync();
 }

@@ -63,7 +63,8 @@ Every completed phase appends its audit notes, verification gate results, and Gi
   - Pure Java (`0` `.kt` files), isolated `physics/` (`0` `android.*` imports), merged manifest `0` `android.permission.INTERNET`: **PASS**
   - `gradlew.bat testDebugUnitTest`: **PASS (25/25 tests, 0 failures, 0 errors)**
   - `gradlew.bat assembleDebug`: **PASS** (`8.59 MB` unminified debug APK)
-  - Physical device test note: no device attached via `adb devices` during build; ready to sideload `app-debug.apk` on your phone to inspect real raw vs. calibrated counters!
+  - **Real-device test PASSED on `vivo V2339` (Android 16 / API 36):** COLD launch `1243 ms`, `0` logcat errors, `● Auto-locked` (`MICRO_AMPS`, `POSITIVE_WHEN_CHARGING`, `Single cell (1S)`), `+1313 mA` / `3960 mV` / `+5.2 W` (est. wall `5.9 W`), `31.0 °C`, `46%`, `PowerProfile` auto-resolved `5500 mAh`, `Current avg` safely masked as `Not reported`, `Charge counter` live-verified (`2,156,367 → 2,171,154 μAh`), `Cycle count (API 34+)` = `736`, Night Bench edge-to-edge UI verified via screenshots!
+  - Local guide PDF rule: `docs/guides/` added to `.gitignore` (`d73ea1a`) — phase guide PDFs stay local only and are never pushed to GitHub.
 
 ---
 

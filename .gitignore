@@ -25,6 +25,7 @@ signing.properties
 *.apk
 *.aab
 *.ap_
+app/release/
 
 # Room schema temp & logs
 *.log

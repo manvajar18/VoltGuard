@@ -27,6 +27,10 @@
             android:name=".ui.settings.RawDiagnosticsActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.history.SessionDetailActivity"
+            android:exported="false" />
+
         <service
             android:name=".service.ChargingMonitorService"
             android:exported="false"

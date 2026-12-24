@@ -108,6 +108,14 @@ public final class BatteryRepository {
         return db.telemetrySampleDao().getForSessionSync(sessionId);
     }
 
+    public ChargeSessionEntity getSessionByIdSync(long sessionId) {
+        return db.chargeSessionDao().getByIdSync(sessionId);
+    }
+
+    public void deleteSessionAsync(long sessionId) {
+        dbExecutor.execute(() -> db.chargeSessionDao().deleteByIdSync(sessionId));
+    }
+
     public int countSessionsSync() {
         return db.chargeSessionDao().countSync();
     }

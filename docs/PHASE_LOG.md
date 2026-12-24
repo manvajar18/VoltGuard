@@ -105,7 +105,23 @@ Every completed phase appends its audit notes, verification gate results, and Gi
 
 ---
 
+## Phase 5 — Battery Health Lab & Session History Replay
+- **Date:** 2026-12-25
+- **Status:** ✅ Complete (committed & pushed to [manvajar18/VoltGuard](https://github.com/manvajar18/VoltGuard))
+- **Deliverables Added:**
+  - `util/FormatUtils.java` (pure Java, zero `android.*`: duration, confidence, wattage, mAh, `ΔchargeCounter` discrepancy formatter) + `FormatUtilsTest.java` (3 new tests)
+  - `data/db/ChargeSessionDao.java` (`deleteByIdSync`) + `data/BatteryRepository.java` (`getSessionByIdSync`, `deleteSessionAsync`; Room v1 schema unchanged)
+  - `ui/health/HealthLabViewModel.java` + `HealthLabFragment.java` + `res/layout/fragment_health_lab.xml` + `bg_health_progress.xml` (trimmed-median health `% ± %`, confidence dot, calibration & `>12%` counter mismatch warnings, Edit design mAh dialog, API 34+ cycles, 5 newest qualifying sessions)
+  - `ui/history/HistoryViewModel.java` + `SessionAdapter.java` + `HistoryFragment.java` + `res/layout/fragment_history.xml` + `item_session_row.xml` (empty state, long-press delete confirmation cascading raw rows)
+  - `ui/history/SessionDetailActivity.java` + `res/layout/activity_session_detail.xml` (static replay re-using `OscilloscopeView` + `TelemetryRingBuffer` with pinch-zoom, scrub crosshair, 4-channel toggles, and full summary ledger)
+  - Wired `Health` and `History` tabs in `MainActivity.java`; registered `SessionDetailActivity` (`exported="false"`); added `formatted="false"` on literal-`%` strings
+- **Verification Gate Results:**
+  - Pure Java (`0` `.kt`), isolated `physics/` + `TelemetryRingBuffer` + `FormatUtils` (`0` `android.*`), zero `INTERNET` in merged manifest: **PASS**
+  - `gradlew.bat testDebugUnitTest`: **PASS (31/31 tests, 0 failures, 0 errors)**
+  - `gradlew.bat assembleDebug`: **PASS** (`8.73 MB` unminified debug APK, 0 warnings)
+
+---
+
 ## Upcoming Phases
-- [ ] Phase 5 — Battery Health Lab (Coulomb counting) & Session History
 - [ ] Phase 6 — CC→CV ETA predictor, 80% unplug alarm & thermal slope alerts
 - [ ] Phase 7 — 60s cable benchmark, CSV/PNG export, R8 & GitHub Release v1.0.0

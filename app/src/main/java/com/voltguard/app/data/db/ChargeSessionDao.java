@@ -29,4 +29,7 @@ public interface ChargeSessionDao {
 
     @Query("SELECT COUNT(*) FROM charge_sessions")
     int countSync();
+
+    @Query("DELETE FROM charge_sessions WHERE id = :id")
+    void deleteByIdSync(long id);
 }

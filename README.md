@@ -2,7 +2,7 @@
 
 **Charger, Cable Tester & Real Battery Physics Lab for Android** — 100% pure Java, ₹0 to build and run forever, zero cloud, zero `INTERNET` permission.
 
-> **Current Status:** Phase 4 Complete (`ChargingMonitorService` `specialUse` foreground service, silent live notification with Pause/Stop, `LiveTelemetryHub`, Room SQLite v1 schema exported, batched `BatteryRepository` writer, daily 30-day `MaintenanceWorker`; **28/28 tests green**, zero warnings, zero `INTERNET` in merged manifest). Next up: Phase 5 (Battery Health Lab & Session History Replay).
+> **Current Status:** Phase 5 Complete (`HealthLabFragment` real Coulomb health `% ± %`, `ΔchargeCounter` cross-check, API 34+ cycle count, `HistoryFragment` + delete-cascade, `SessionDetailActivity` zoomable static replay; **31/31 tests green**, zero warnings, zero `INTERNET`). Next up: Phase 6 (Online CC→CV ETA Predictor, 80% Unplug Alarm, Thermal Safety Alerts & Settings).
 
 ## Why VoltGuard
 Modern 65W–120W fast chargers, fake cables, cheap power banks, and hot summers degrade phone batteries quietly. Most "battery apps" show meaningless `%` bars. VoltGuard replaces a ₹1,200 USB power meter on-device with real hardware telemetry:
@@ -30,8 +30,8 @@ Modern 65W–120W fast chargers, fake cables, cheap power banks, and hot summers
 | **Phase 2** | `BatteryManager` reader, OEM `μA`/`mA` + sign + `2S` auto-calibration & Raw Diagnostics | ✅ Complete |
 | **Phase 3** | 60fps zero-alloc `OscilloscopeView` & Live Dashboard UI (28/28 tests) | ✅ Complete |
 | **Phase 4** | Foreground monitoring service (`specialUse`), notifications & Room SQLite | ✅ Complete |
-| **Phase 5** | Battery Health Lab (Coulomb counting) & Session History replay | ⏳ Next |
-| **Phase 6** | Piecewise CC→CV ETA predictor, 80% unplug alarm & thermal slope alerts | ⬜ Pending |
+| **Phase 5** | Battery Health Lab (Coulomb counting) & Session History replay (31/31) | ✅ Complete |
+| **Phase 6** | Piecewise CC→CV ETA predictor, 80% unplug alarm & thermal slope alerts | ⏳ Next |
 | **Phase 7** | 60s Cable/Charger Benchmark, CSV/PNG export, R8 hardening & GitHub Release v1.0 | ⬜ Pending |
 
 ## Documentation

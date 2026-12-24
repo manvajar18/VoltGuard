@@ -44,13 +44,44 @@
     <string name="scope_thermal_critical">Critical heat</string>
 
     <!-- Placeholder tabs -->
-    <string name="tab_health_title">Battery health</string>
-    <string name="tab_health_desc">Arrives in Phase 5. Runs trapezoidal Coulomb counting across full charge sessions to estimate real mAh capacity vs. factory spec.</string>
     <string name="tab_charger_title">Charger test</string>
     <string name="tab_charger_desc">Arrives in Phase 7. Benchmarks cables and bricks in 60 seconds using sustained wattage, voltage sag, and thermal slope.</string>
-    <string name="tab_history_title">Session history</string>
-    <string name="tab_history_desc">Arrives in Phases 4 and 5. Saves gap-free charging sessions locally in Room SQLite with zoomable replay and offline CSV export.</string>
     <string name="tab_open_diagnostics">Open raw diagnostics</string>
+
+    <!-- Health Lab -->
+    <string name="health_title">Battery health</string>
+    <string name="health_subtitle">Coulomb-counted real capacity</string>
+    <string name="health_hero_label">Estimated remaining health</string>
+    <string name="health_conf_pending">Pending</string>
+    <string name="health_cold_start_hint" formatted="false">Complete 1 logged charge with at least 35% gain (for example 35% to 75%) inside 15–40 °C. Open Scope and tap Log bg before plugging in.</string>
+    <string name="health_summary_fmt">%1$.0f mAh estimated vs. %2$.0f mAh factory · %3$d session(s)</string>
+    <string name="health_summary_no_design">%1$.0f mAh estimated · tap Edit below to set factory spec</string>
+    <string name="health_cal_warn" formatted="false">Health fell outside 40–104%. Double-check design capacity (especially for 2S dual-cell phones) and calibration sign.</string>
+    <string name="health_counter_warn_fmt">Fuel gauge counter differed from integrated I(t)dt by %1$.1f%% in the latest session. Check Raw Diagnostics.</string>
+    <string name="health_eligible_label">Eligible sessions</string>
+    <string name="health_recent_title">Qualifying sessions</string>
+    <string name="health_method_note">Uses trapezoidal integration ∫ I(t) dt and a trimmed rolling median across up to 10 qualifying sessions. Gaps over 30s are rejected.</string>
+
+    <!-- History & Detail Replay -->
+    <string name="history_title">Session history</string>
+    <string name="history_subtitle">Tap to replay curve · hold to delete</string>
+    <string name="history_empty_title">No saved sessions yet</string>
+    <string name="history_empty_desc">Open Scope and tap Log bg before plugging in a charger. VoltGuard automatically opens, checkpoints, and closes each session.</string>
+    <string name="history_delete_title">Delete session?</string>
+    <string name="history_delete_desc">Removes this session summary and all of its raw 1 Hz samples from local storage.</string>
+    <string name="history_delete_confirm">Delete</string>
+    <string name="detail_title">Session replay</string>
+    <string name="detail_replay_hint">Drag horizontally to scrub exact values · pinch to zoom</string>
+    <string name="detail_section_summary">Session summary</string>
+    <string name="detail_span">SoC span</string>
+    <string name="detail_duration">Duration</string>
+    <string name="detail_integrated">Integrated charge</string>
+    <string name="detail_est_full">Est. full capacity</string>
+    <string name="detail_counter_check">Charge counter check</string>
+    <string name="detail_power">Peak / avg power</string>
+    <string name="detail_thermal">Max temp / slope</string>
+    <string name="detail_confidence">Confidence</string>
+    <string name="detail_samples_gaps">Samples / gaps</string>
 
     <!-- Diagnostics screen -->
     <string name="diag_title">Diagnostics</string>

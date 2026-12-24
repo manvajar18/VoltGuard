@@ -35,6 +35,9 @@ hs_err_pid*
 Thumbs.db
 desktop.ini
 
+# Local phase guide PDFs (keep locally, never push to GitHub)
+docs/guides/
+
 # Misc
 *.tmp
 *.bak

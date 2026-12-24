@@ -59,6 +59,7 @@ $bt = "$env:ANDROID_HOME\build-tools\36.0.0"
 > **Note:** For GitHub Releases, attach the signed `VoltGuard-v1.0.0.apk` (or debug APK for quick sideload testing). Never commit `.jks` keystores or local `docs/guides/` PDFs to the repo.
 
 ## Documentation
+- **[docs/VoltSecurity_User_Guide.pdf](docs/VoltSecurity_User_Guide.pdf)** — Simple 6-page plain-English user handbook (what VoltSecurity does, real phone screenshots, how-to guides, FAQ & privacy).
 - [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) — Complete Day-1 architecture, package structure, Gradle blueprint, Room schema, and phase verification gates.
 - [docs/DESIGN_TOKENS.md](docs/DESIGN_TOKENS.md) — Daylight Summer & Dark Oscilloscope palette, typography, thresholds, and 4-tab layout spec.
 - [docs/PHASE_LOG.md](docs/PHASE_LOG.md) — Commit-by-commit phase audit trail and local environment findings.

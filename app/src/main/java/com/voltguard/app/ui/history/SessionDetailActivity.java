@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -21,8 +22,12 @@ import com.voltguard.app.data.db.TelemetrySampleEntity;
 import com.voltguard.app.databinding.ActivitySessionDetailBinding;
 import com.voltguard.app.ui.scope.OscilloscopeView;
 import com.voltguard.app.ui.scope.TelemetryRingBuffer;
+import com.voltguard.app.util.CsvFormatter;
 import com.voltguard.app.util.FormatUtils;
+import com.voltguard.app.util.ShareExportHelper;
+import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -45,6 +50,8 @@ public final class SessionDetailActivity extends AppCompatActivity {
     });
     private final SimpleDateFormat dateFmt =
             new SimpleDateFormat("MMM d, yyyy · HH:mm", Locale.US);
+    private ChargeSessionEntity loadedSession;
+    private List<TelemetrySampleEntity> loadedSamples;
 
     public static Intent createIntent(Context context, long sessionId) {
         Intent intent = new Intent(context, SessionDetailActivity.class);
@@ -62,6 +69,8 @@ public final class SessionDetailActivity extends AppCompatActivity {
         applySystemBarInsets();
 
         binding.btnDetailBack.setOnClickListener(v -> finish());
+        binding.btnExportCsv.setOnClickListener(v -> exportCsv());
+        binding.btnExportPng.setOnClickListener(v -> exportPng());
         binding.detailScope.setLiveMode(false);
         binding.detailScope.setWindowSeconds(0f);
         binding.detailScope.attachBuffer(replayBuffer);
@@ -157,8 +166,62 @@ public final class SessionDetailActivity extends AppCompatActivity {
                         row.socPct);
             }
 
-            runOnUiThread(() -> renderSummary(session, samples.size()));
+            runOnUiThread(() -> {
+                loadedSession = session;
+                loadedSamples = samples;
+                renderSummary(session, samples.size());
+            });
         });
+    }
+
+    private void exportCsv() {
+        final ChargeSessionEntity s = loadedSession;
+        final List<TelemetrySampleEntity> rawRows = loadedSamples;
+        if (s == null || rawRows == null) {
+            return;
+        }
+        loader.execute(() -> {
+            List<CsvFormatter.SampleRow> rows = new ArrayList<>(rawRows.size());
+            for (TelemetrySampleEntity r : rawRows) {
+                rows.add(new CsvFormatter.SampleRow(
+                        r.elapsedMs,
+                        r.socPct,
+                        r.currentMa,
+                        r.voltageMv,
+                        r.powerW,
+                        r.tempTenthsC,
+                        r.tempSlopeCPerMin,
+                        r.status,
+                        r.pluggedType));
+            }
+            String csv = CsvFormatter.buildSessionCsv(
+                    s.id, s.startSoc, s.endSoc, s.integratedMah, s.estimatedFullMah,
+                    s.peakWatts, s.avgWatts, s.maxTempC, s.isDualCell, rows);
+            String fileName = String.format(Locale.US, "voltguard_session_%d.csv", s.id);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                try {
+                    ShareExportHelper.shareCsv(this, fileName, csv);
+                } catch (IOException e) {
+                    Toast.makeText(this, R.string.detail_export_failed, Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
+    }
+
+    private void exportPng() {
+        final ChargeSessionEntity s = loadedSession;
+        if (s == null) {
+            return;
+        }
+        String fileName = String.format(Locale.US, "voltguard_session_%d.png", s.id);
+        try {
+            ShareExportHelper.shareViewPng(this, fileName, binding.detailScope);
+        } catch (IOException e) {
+            Toast.makeText(this, R.string.detail_export_failed, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void renderSummary(ChargeSessionEntity s, int sampleCount) {

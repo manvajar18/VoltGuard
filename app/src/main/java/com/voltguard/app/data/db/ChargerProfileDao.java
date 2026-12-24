@@ -21,6 +21,9 @@ public interface ChargerProfileDao {
     @Query("SELECT * FROM charger_profiles WHERE id = :id LIMIT 1")
     ChargerProfileEntity getByIdSync(long id);
 
+    @Query("SELECT MAX(avgMeasuredWatts) FROM charger_profiles")
+    Float getMaxAvgWattsSync();
+
     @Query("DELETE FROM charger_profiles WHERE id = :id")
     void deleteByIdSync(long id);
 }

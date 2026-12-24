@@ -2,7 +2,7 @@
 
 **Charger, Cable Tester & Real Battery Physics Lab for Android** — 100% pure Java, ₹0 to build and run forever, zero cloud, zero `INTERNET` permission.
 
-> **Current Status:** Phase 6 Complete (online CC→CV curve fitting, 80% unplug alarm chime/vibration, thermal slope critical alerts with hysteresis & 5-min snooze, `SettingsActivity`, and OEM survival guide; **32/32 tests green**, zero warnings, zero `INTERNET`). Next up: Phase 7 (60s Cable/Charger Benchmark, Offline CSV/PNG Export, R8 Shrinking & GitHub Release v1.0.0!).
+> **Current Status:** **v1.0.0 Complete (Phases 0–7 shipped!)** — 60s Cable/Charger Benchmark, offline CSV/PNG export (`FileProvider`), R8-shrunk release APK **`1.87 MB`** (target `< 4 MB`), **34/34 unit tests green**, zero warnings, zero `INTERNET` permission. Ready to tag and publish on GitHub Releases!
 
 ## Why VoltGuard
 Modern 65W–120W fast chargers, fake cables, cheap power banks, and hot summers degrade phone batteries quietly. Most "battery apps" show meaningless `%` bars. VoltGuard replaces a ₹1,200 USB power meter on-device with real hardware telemetry:
@@ -32,7 +32,31 @@ Modern 65W–120W fast chargers, fake cables, cheap power banks, and hot summers
 | **Phase 4** | Foreground monitoring service (`specialUse`), notifications & Room SQLite | ✅ Complete |
 | **Phase 5** | Battery Health Lab (Coulomb counting) & Session History replay (31/31) | ✅ Complete |
 | **Phase 6** | Piecewise CC→CV ETA predictor, 80% unplug alarm & thermal slope alerts (32/32) | ✅ Complete |
-| **Phase 7** | 60s Cable/Charger Benchmark, CSV/PNG export, R8 hardening & GitHub Release v1.0 | ⏳ Next |
+| **Phase 7** | 60s Cable/Charger Benchmark, CSV/PNG export, R8 hardening & release APK (`1.87 MB`, 34/34) | ✅ Complete |
+
+## Building & Signing Your Release APK
+`app-release-unsigned.apk` (`1.87 MB`) builds out of the box with zero paid services or secrets in Git:
+
+```powershell
+$env:JAVA_HOME = "C:\Users\manva\.jdks\jbr-21.0.11"
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+.\gradlew.bat testDebugUnitTest assembleRelease --no-daemon
+```
+
+To install a signed release APK on your phone, generate a **personal keystore outside this repository** with `keytool`, then sign with `apksigner` from Android SDK `build-tools`:
+
+```powershell
+# Run once (keep release.jks and password strictly private — never commit to Git!)
+& "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -v -keystore "$HOME\voltguard-release.jks" `
+  -alias voltguard -keyalg RSA -keysize 2048 -validity 10000
+
+# Sign the R8-shrunk APK
+$bt = "$env:ANDROID_HOME\build-tools\36.0.0"
+& "$bt\apksigner.bat" sign --ks "$HOME\voltguard-release.jks" --ks-key-alias voltguard `
+  --out "VoltGuard-v1.0.0.apk" "app\build\outputs\apk\release\app-release-unsigned.apk"
+```
+
+> **Note:** For GitHub Releases, attach the signed `VoltGuard-v1.0.0.apk` (or debug APK for quick sideload testing). Never commit `.jks` keystores or local `docs/guides/` PDFs to the repo.
 
 ## Documentation
 - [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) — Complete Day-1 architecture, package structure, Gradle blueprint, Room schema, and phase verification gates.

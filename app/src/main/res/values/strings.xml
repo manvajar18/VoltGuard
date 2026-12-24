@@ -68,10 +68,35 @@
     <string name="scope_thermal_warning">High heat</string>
     <string name="scope_thermal_critical">Critical heat</string>
 
-    <!-- Placeholder tabs -->
-    <string name="tab_charger_title">Charger test</string>
-    <string name="tab_charger_desc">Arrives in Phase 7. Benchmarks cables and bricks in 60 seconds using sustained wattage, voltage sag, and thermal slope.</string>
-    <string name="tab_open_diagnostics">Open raw diagnostics</string>
+    <!-- Charger Test tab -->
+    <string name="charger_title">Charger test</string>
+    <string name="charger_subtitle">60-second cable and brick benchmark</string>
+    <string name="charger_state_ready">Ready to test</string>
+    <string name="charger_state_sampling_fmt">Sampling %1$d / %2$ds</string>
+    <string name="charger_state_stopped">Test stopped</string>
+    <string name="charger_unit_watts">W live</string>
+    <string name="charger_unit_watts_2s">W live · 2S</string>
+    <string name="charger_unit_score">/ 100</string>
+    <string name="charger_metric_peak">Peak power</string>
+    <string name="charger_metric_avg">Sustained avg</string>
+    <string name="charger_metric_sag">Voltage sag</string>
+    <string name="charger_metric_heat">Max heat rate</string>
+    <string name="charger_idle_hint">Keep screen on and test below 75% battery for an accurate fast-charge benchmark.</string>
+    <string name="charger_running_hint">Holding steady load for 60 seconds to measure voltage sag and heating rate.</string>
+    <string name="charger_btn_start">Start 60s test</string>
+    <string name="charger_btn_cancel">Cancel test</string>
+    <string name="charger_btn_retest">Run again</string>
+    <string name="charger_btn_save">Save profile</string>
+    <string name="charger_profiles_title">Saved profiles</string>
+    <string name="charger_empty_title">No saved charger profiles yet</string>
+    <string name="charger_empty_desc">Test your known-good charger first, save it as a baseline, then swap only the cable to spot slow or fake leads.</string>
+    <string name="charger_honesty_note">Android cannot read USB-PD E-Marker chips directly. VoltGuard flags weak or fake cables using sustained wattage, voltage sag, and heating slope.</string>
+    <string name="charger_save_title">Save charger profile</string>
+    <string name="charger_save_name_hint">Label, for example 65W brick + OEM cable</string>
+    <string name="charger_save_watts_hint">Rated watts (optional, for example 65)</string>
+    <string name="charger_save_done">Profile saved</string>
+    <string name="charger_delete_title">Delete profile?</string>
+    <string name="charger_delete_desc">Removes this saved charger benchmark from local storage.</string>
 
     <!-- Health Lab -->
     <string name="health_title">Battery health</string>
@@ -97,6 +122,9 @@
     <string name="history_delete_confirm">Delete</string>
     <string name="detail_title">Session replay</string>
     <string name="detail_replay_hint">Drag horizontally to scrub exact values · pinch to zoom</string>
+    <string name="detail_export_csv">Export CSV</string>
+    <string name="detail_export_png">Export PNG</string>
+    <string name="detail_export_failed">Could not export file</string>
     <string name="detail_section_summary">Session summary</string>
     <string name="detail_span">SoC span</string>
     <string name="detail_duration">Duration</string>

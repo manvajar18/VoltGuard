@@ -116,6 +116,24 @@ public final class BatteryRepository {
         dbExecutor.execute(() -> db.chargeSessionDao().deleteByIdSync(sessionId));
     }
 
+    public void insertChargerProfileAsync(ChargerProfileEntity profile, Runnable onComplete) {
+        dbExecutor.execute(() -> {
+            db.chargerProfileDao().insert(profile);
+            if (onComplete != null) {
+                onComplete.run();
+            }
+        });
+    }
+
+    public void deleteChargerProfileAsync(long profileId) {
+        dbExecutor.execute(() -> db.chargerProfileDao().deleteByIdSync(profileId));
+    }
+
+    public float getBestChargerAvgWattsSync() {
+        Float max = db.chargerProfileDao().getMaxAvgWattsSync();
+        return max != null ? max : 0f;
+    }
+
     public int countSessionsSync() {
         return db.chargeSessionDao().countSync();
     }

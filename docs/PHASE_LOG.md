@@ -140,5 +140,26 @@ Every completed phase appends its audit notes, verification gate results, and Gi
 
 ---
 
-## Upcoming Phases
-- [ ] Phase 7 — 60s cable benchmark, CSV/PNG export, R8 & GitHub Release v1.0.0
+## Phase 7 — 60s Charger Benchmark, Offline Export, R8 Shrinking & v1.0.0 Prep
+- **Date:** 2026-12-25
+- **Status:** ✅ Complete (committed & pushed to [manvajar18/VoltGuard](https://github.com/manvajar18/VoltGuard))
+- **Deliverables Added:**
+  - `data/db/ChargerProfileDao.java` (`getMaxAvgWattsSync`) + `data/BatteryRepository.java` (`insertChargerProfileAsync`, `deleteChargerProfileAsync`, `getBestChargerAvgWattsSync`; Room v1 schema unchanged)
+  - `util/CsvFormatter.java` (pure Java, zero `android.*`: metadata header + CSV telemetry rows + plain-English verdict labels) + `CsvFormatterTest.java` (2 new tests)
+  - `ui/charger/ChargerTestViewModel.java`, `ChargerProfileAdapter.java`, `ChargerTestFragment.java`, `res/layout/fragment_charger_test.xml`, `res/layout/item_charger_profile.xml` (60s 1 Hz benchmark using `PowerAnalyzer.calculateVoltageStats` + `ThermalSlopeDetector` + `ChargerBenchmarkEngine`, saved profiles in `charger_profiles`, automatic `vs best` delta comparison, delete/detail dialog)
+  - Removed obsolete `PlaceholderTabFragment.java` and `fragment_placeholder_tab.xml` (all 4 tabs now live!)
+  - `util/ShareExportHelper.java` + `res/xml/file_paths.xml` + `FileProvider` in `AndroidManifest.xml` (cache-only offline CSV + oscilloscope PNG export from `SessionDetailActivity`, zero storage permissions)
+  - Hardened `app/proguard-rules.pro` (Room `_Impl`, `data.db.**`, `MaintenanceWorker` ctor, `FileProvider`, `PowerProfile` reflection, stack line numbers)
+  - Bumped `app/build.gradle`: `versionCode 2`, `versionName "1.0.0"`
+- **Verification Gate Results:**
+  - Pure Java (`0` `.kt`), isolated `physics/` + `TelemetryRingBuffer` + `FormatUtils` + `OemBatteryGuide` + `CsvFormatter` (`13` files, `0` `android.*` imports): **PASS**
+  - `gradlew.bat testDebugUnitTest`: **PASS (34/34 tests, 0 failures, 0 errors across 11 suites)**
+  - `gradlew.bat assembleDebug`: **PASS (`7.57 MB` debug APK, 0 warnings)**
+  - `gradlew.bat assembleRelease` (including `lintVitalRelease` + `minifyReleaseWithR8` + `optimizeReleaseResources`): **PASS (`1.87 MB` / `1,964,680` B unsigned APK — well under `< 4 MB` target!)**
+  - `aapt2 dump badging` & merged release manifest audit: `versionCode=2`, `versionName=1.0.0`, `minSdk=26`, `targetSdk=37`, **`0` `android.permission.INTERNET`**, **`0` `EXTERNAL_STORAGE`**, `FileProvider` + `FOREGROUND_SERVICE_SPECIAL_USE` + `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` confirmed.
+  - Note: `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, and `RECEIVE_BOOT_COMPLETED` are standard transitive `work-runtime` permissions (no network socket access).
+
+---
+
+## Release Status
+- All planned Phases 0–7 complete (`v1.0.0` ready to sign locally and attach to a GitHub Release).

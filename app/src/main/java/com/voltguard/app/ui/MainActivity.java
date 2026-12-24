@@ -11,7 +11,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import com.voltguard.app.R;
 import com.voltguard.app.databinding.ActivityMainBinding;
-import com.voltguard.app.ui.common.PlaceholderTabFragment;
+import com.voltguard.app.ui.charger.ChargerTestFragment;
 import com.voltguard.app.ui.health.HealthLabFragment;
 import com.voltguard.app.ui.history.HistoryFragment;
 import com.voltguard.app.ui.scope.LiveScopeFragment;
@@ -104,8 +104,7 @@ public final class MainActivity extends AppCompatActivity {
             case TAG_HEALTH:
                 return new HealthLabFragment();
             case TAG_CHARGER:
-                return PlaceholderTabFragment.newInstance(
-                        R.string.tab_charger_title, R.string.tab_charger_desc);
+                return new ChargerTestFragment();
             case TAG_HISTORY:
                 return new HistoryFragment();
             default:

@@ -63,3 +63,9 @@ $bt = "$env:ANDROID_HOME\build-tools\36.0.0"
 - [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) — Complete Day-1 architecture, package structure, Gradle blueprint, Room schema, and phase verification gates.
 - [docs/DESIGN_TOKENS.md](docs/DESIGN_TOKENS.md) — Daylight Summer & Dark Oscilloscope palette, typography, thresholds, and 4-tab layout spec.
 - [docs/PHASE_LOG.md](docs/PHASE_LOG.md) — Commit-by-commit phase audit trail and local environment findings.
+
+## License
+Copyright (c) 2026 Man Vajar. **All Rights Reserved (source-available).**
+
+The source code is publicly viewable for inspection, security verification, and portfolio review only. Copying, modifying, redistributing, or republishing the code or APK without written permission is not permitted. See [LICENSE](LICENSE) for full terms.
+

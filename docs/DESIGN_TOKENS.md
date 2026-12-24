@@ -1,43 +1,55 @@
 # VoltGuard — Frozen Design Tokens & UX Specification (Phase 0)
 
-## 1. Visual Direction
-**Precision Instrument Lab** — calm, legible, zero bloat. High-contrast **Daylight Summer** light theme for bright outdoor use, plus **True Dark Oscilloscope** night theme for bench/bedside testing. No purple gradients, no glassmorphism, no emoji-heavy labels.
+## 1. Visual Direction (Refined with `unslop` Bench-Meter Craft)
+*UI design polish guided by **unslop** by Damir Sokolovsky (`@heydamir`, CC BY 4.0).*
 
-## 2. Color Tokens
+- **Product:** Reads raw Android battery hardware counters and shows calibrated voltage, current, power, and pack status to verify any charger or cable.
+- **Character:** `calm, exact, bench-grade`
+- **World:** Matte graphite electronics bench meter — hairline dividers, neutral light/dark ramps, one restrained emerald signal accent.
+- **Moments:** The calibrated power readout card (tabular figures) and side-by-side raw vs. calibrated hardware ledger; Phase 3 adds the 60fps 4-channel oscilloscope.
+- **Signature:** Quiet `6dp` live status dot next to the calibration/monitoring state (never pulsing with fake animation), paired with `tnum` tabular numerals.
 
-### Light Theme (`values/colors.xml` — Daylight Summer)
+No purple gradients, no glassmorphism, no colored glows, no emoji labels, no uppercase tracked labels.
+
+## 2. Color Tokens (Neutral Graphite Ramp)
+
+### Light Theme (`values/colors.xml` — Daylight Bench)
 | Token | Hex | Usage |
 | :--- | :--- | :--- |
-| `vg_bg` | `#F4F6F8` | Window background |
-| `vg_surface` | `#FFFFFF` | Cards, bottom nav bar |
-| `vg_surface_muted` | `#E9EEF2` | Scope grid backdrop, input chips |
-| `vg_outline` | `#CFD8E0` | Hairline dividers & scope axes |
-| `vg_text_primary` | `#101820` | Live numerals & headings |
-| `vg_text_secondary` | `#4E5D6C` | Units, captions, hints |
-| `vg_primary` | `#0B6E4F` | Primary actions, active tab, healthy state |
+| `vg_bg` | `#FAFAFA` | Window background |
+| `vg_surface` | `#FFFFFF` | Hairline-bordered cards |
+| `vg_surface_raised` | `#F4F4F5` | Secondary buttons, status pill, inputs |
+| `vg_hairline` | `#14171717` | 8% opacity hairline dividers & borders |
+| `vg_text_primary` | `#171717` | Live numerals & headings |
+| `vg_text_secondary` | `#525252` | Row labels, subtitles |
+| `vg_text_muted` | `#737373` | Captions, honest disclosures |
+| `vg_accent` | `#0B6E4F` | Single chrome accent |
 | `vg_ch_current` | `#0077B6` | Oscilloscope channel: Current (`mA`) |
 | `vg_ch_voltage` | `#7B4B94` | Oscilloscope channel: Voltage (`mV`/`V`) |
 | `vg_ch_power` | `#0B6E4F` | Oscilloscope channel: Power (`W`) |
 | `vg_ch_slope` | `#C8551E` | Oscilloscope channel: Heating Rate (`°C/min`) |
-| `vg_warn` | `#B45309` | Watch / Warning badge |
-| `vg_critical` | `#B91C1C` | Critical heat / unstable voltage alert |
+| `vg_positive` | `#16A34A` | Auto-locked / healthy |
+| `vg_warn` | `#B45309` | Manual override / Watch / Warning |
+| `vg_negative` | `#DC2626` | Critical heat / unstable voltage |
 
-### Dark Theme (`values-night/colors.xml` — Dark Oscilloscope)
+### Dark Theme (`values-night/colors.xml` — Night Bench)
 | Token | Hex | Usage |
 | :--- | :--- | :--- |
-| `vg_bg` | `#0B1116` | Window background |
-| `vg_surface` | `#121B22` | Cards, bottom nav bar |
-| `vg_surface_muted` | `#0D151B` | Oscilloscope canvas backdrop |
-| `vg_outline` | `#243442` | Gridlines & hairline dividers |
-| `vg_text_primary` | `#EEF3F7` | Live numerals & headings |
-| `vg_text_secondary` | `#91A4B5` | Units, captions, hints |
-| `vg_primary` | `#2EC492` | Primary actions, active tab, healthy state |
+| `vg_bg` | `#141415` | Window background |
+| `vg_surface` | `#19191B` | Hairline-bordered cards |
+| `vg_surface_raised` | `#232325` | Secondary buttons, status pill, inputs |
+| `vg_hairline` | `#14EDEDED` | 8% opacity hairline dividers & borders |
+| `vg_text_primary` | `#EDEDED` | Live numerals & headings |
+| `vg_text_secondary` | `#A1A1A6` | Row labels, subtitles |
+| `vg_text_muted` | `#85858B` | Captions, honest disclosures |
+| `vg_accent` | `#4CC38A` | Single chrome accent (dark text `#0F1713` on fill) |
 | `vg_ch_current` | `#38BDF8` | Current (`mA`) trace |
 | `vg_ch_voltage` | `#C084FC` | Voltage (`mV`/`V`) trace |
-| `vg_ch_power` | `#34D399` | Power (`W`) trace |
+| `vg_ch_power` | `#4CC38A` | Power (`W`) trace |
 | `vg_ch_slope` | `#FB923C` | Heating Rate (`°C/min`) trace |
-| `vg_warn` | `#F59E0B` | Watch / Warning badge |
-| `vg_critical` | `#EF4444` | Critical heat / unstable voltage alert |
+| `vg_positive` | `#4CC38A` | Auto-locked / healthy |
+| `vg_warn` | `#F59E0B` | Manual override / Watch / Warning |
+| `vg_negative` | `#E5484D` | Critical heat / unstable voltage |
 
 ## 3. Typography & Layout Rhythm
 - **System font (`sans-serif`)** — zero bundled font files, keeps APK lean.

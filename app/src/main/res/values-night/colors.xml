@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Neutral Graphite Ramp — Dark (Night Bench) -->
+    <color name="vg_bg">#141415</color>
+    <color name="vg_surface">#19191B</color>
+    <color name="vg_surface_raised">#232325</color>
+    <color name="vg_hairline">#14EDEDED</color>
+    <color name="vg_text_primary">#EDEDED</color>
+    <color name="vg_text_secondary">#A1A1A6</color>
+    <color name="vg_text_muted">#85858B</color>
+
+    <!-- Single Chrome Accent -->
+    <color name="vg_accent">#4CC38A</color>
+    <color name="vg_on_accent">#0F1713</color>
+
+    <!-- Primary Solid Control -->
+    <color name="vg_btn_primary_bg">#EDEDED</color>
+    <color name="vg_btn_primary_fg">#141415</color>
+
+    <!-- Semantic Status -->
+    <color name="vg_positive">#4CC38A</color>
+    <color name="vg_warn">#F59E0B</color>
+    <color name="vg_negative">#E5484D</color>
+
+    <!-- Oscilloscope Series (reserved for Phase 3 chart moment) -->
+    <color name="vg_ch_current">#38BDF8</color>
+    <color name="vg_ch_voltage">#C084FC</color>
+    <color name="vg_ch_power">#4CC38A</color>
+    <color name="vg_ch_slope">#FB923C</color>
+</resources>

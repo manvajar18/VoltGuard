@@ -49,8 +49,25 @@ Every completed phase appends its audit notes, verification gate results, and Gi
 
 ---
 
+## Phase 2 — Hardware Layer, OEM Auto-Calibration & Raw Diagnostics
+- **Date:** 2026-12-24
+- **Status:** ✅ Complete (committed & pushed to [manvajar18/VoltGuard](https://github.com/manvajar18/VoltGuard))
+- **Deliverables Added:**
+  - `hardware/RawBatterySnapshot.java`, `hardware/BatterySampleReader.java` (handles `Long.MIN_VALUE` / `(long) Integer.MIN_VALUE` HAL bugs, `>100,000` μV quirk, and API 34+ `EXTRA_CYCLE_COUNT`)
+  - `data/PrefsStore.java` (device-fingerprint-scoped calibration persistence & user design capacity)
+  - `hardware/OemCalibrationEngine.java` (Android bridge over pure-Java `OemCalibrationRules`)
+  - `hardware/DesignCapacityResolver.java` (3-tier: user confirmed → guarded `PowerProfile` reflection → unset prompt)
+  - `res/values/colors.xml`, `res/values-night/colors.xml`, `res/values/themes.xml`, `res/values/strings.xml`, hairline drawables, `ic_status_dot.xml` (`unslop` graphite bench-meter ramp)
+  - `ui/settings/RawDiagnosticsActivity.java` + `res/layout/activity_raw_diagnostics.xml` (edge-to-edge, 1 Hz live raw vs. calibrated ledger, manual override controls, Edit Design Capacity dialog; temporary Phase 2 launcher)
+- **Verification Gate Results:**
+  - Pure Java (`0` `.kt` files), isolated `physics/` (`0` `android.*` imports), merged manifest `0` `android.permission.INTERNET`: **PASS**
+  - `gradlew.bat testDebugUnitTest`: **PASS (25/25 tests, 0 failures, 0 errors)**
+  - `gradlew.bat assembleDebug`: **PASS** (`8.59 MB` unminified debug APK)
+  - Physical device test note: no device attached via `adb devices` during build; ready to sideload `app-debug.apk` on your phone to inspect real raw vs. calibrated counters!
+
+---
+
 ## Upcoming Phases
-- [ ] Phase 2 — Hardware layer, OEM auto-calibration & Raw Diagnostics screen
 - [ ] Phase 3 — 60fps `OscilloscopeView` & Live Scope dashboard UI
 - [ ] Phase 4 — Foreground service (`specialUse`), notifications & Room persistence
 - [ ] Phase 5 — Battery Health Lab (Coulomb counting) & Session History

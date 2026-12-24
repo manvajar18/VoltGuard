@@ -124,24 +124,48 @@
                         android:text="0.0 W" />
                 </LinearLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnPauseResume"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                <LinearLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:minWidth="76dp"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="14dp"
-                    android:text="@string/scope_pause"
-                    android:textAllCaps="false"
-                    android:textColor="@color/vg_text_primary"
-                    android:textSize="13sp"
-                    app:backgroundTint="@color/vg_surface_raised"
-                    app:cornerRadius="8dp"
-                    app:strokeColor="@color/vg_hairline"
-                    app:strokeWidth="1dp" />
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnBgLog"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="84dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:text="@string/scope_log_bg"
+                        android:textAllCaps="false"
+                        android:textColor="@color/vg_btn_primary_fg"
+                        android:textSize="12sp"
+                        app:backgroundTint="@color/vg_btn_primary_bg"
+                        app:cornerRadius="8dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPauseResume"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:layout_marginTop="6dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="84dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:text="@string/scope_pause"
+                        android:textAllCaps="false"
+                        android:textColor="@color/vg_text_primary"
+                        android:textSize="12sp"
+                        app:backgroundTint="@color/vg_surface_raised"
+                        app:cornerRadius="8dp"
+                        app:strokeColor="@color/vg_hairline"
+                        app:strokeWidth="1dp" />
+                </LinearLayout>
             </LinearLayout>
 
             <TextView

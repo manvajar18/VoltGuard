@@ -1,13 +1,18 @@
 package com.voltguard.app.ui.scope;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -17,16 +22,25 @@ import com.voltguard.app.R;
 import com.voltguard.app.databinding.FragmentLiveScopeBinding;
 import com.voltguard.app.physics.CcCvPredictor;
 import com.voltguard.app.physics.ThermalSlopeDetector;
+import com.voltguard.app.service.LiveTelemetryHub;
 import com.voltguard.app.ui.settings.RawDiagnosticsActivity;
 import java.util.Locale;
 
 /**
- * Primary Live Scope tab showing hero wattage, CC->CV ETA preview,
+ * Primary Live Scope tab showing hero wattage, background session toggle, CC->CV ETA preview,
  * the 60fps 4-channel OscilloscopeView, and equal tabular metric cards.
  */
 public final class LiveScopeFragment extends Fragment {
     private FragmentLiveScopeBinding binding;
     private LiveScopeViewModel viewModel;
+
+    private final ActivityResultLauncher<String> notifPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                // Start foreground logging regardless; if denied, Room logging still runs silently.
+                if (viewModel != null) {
+                    viewModel.startBackgroundLogging();
+                }
+            });
 
     @Nullable
     @Override
@@ -54,6 +68,7 @@ public final class LiveScopeFragment extends Fragment {
         wireWindowChips();
 
         viewModel.getUiSnapshot().observe(getViewLifecycleOwner(), this::render);
+        viewModel.getServiceRunning().observe(getViewLifecycleOwner(), this::renderServiceToggle);
     }
 
     @Override
@@ -95,17 +110,50 @@ public final class LiveScopeFragment extends Fragment {
         binding.btnOpenDiagnostics.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), RawDiagnosticsActivity.class)));
 
+        binding.btnBgLog.setOnClickListener(v -> {
+            if (viewModel.isServiceRunning()) {
+                viewModel.stopBackgroundLogging();
+            } else {
+                requestNotifAndStartLogging();
+            }
+        });
+
         binding.btnPauseResume.setOnClickListener(v -> {
-            boolean nextPaused = !viewModel.isPaused();
-            viewModel.setPaused(nextPaused);
-            binding.oscilloscope.setLiveMode(!nextPaused);
+            boolean willPause = !viewModel.isPaused();
+            viewModel.togglePause();
+            binding.oscilloscope.setLiveMode(!willPause);
         });
 
         binding.btnResumeLive.setOnClickListener(v -> {
-            viewModel.setPaused(false);
+            viewModel.resumeLive();
             binding.oscilloscope.setLiveMode(true);
             binding.btnResumeLive.setText(R.string.scope_live);
         });
+    }
+
+    private void requestNotifAndStartLogging() {
+        if (Build.VERSION.SDK_INT >= 33
+                && ContextCompat.checkSelfPermission(
+                        requireContext(), Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            return;
+        }
+        viewModel.startBackgroundLogging();
+    }
+
+    private void renderServiceToggle(Boolean running) {
+        if (binding == null) {
+            return;
+        }
+        boolean active = Boolean.TRUE.equals(running);
+        binding.btnBgLog.setText(active ? R.string.scope_stop_log : R.string.scope_log_bg);
+        binding.btnBgLog.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(
+                requireContext(),
+                active ? R.color.vg_accent : R.color.vg_btn_primary_bg)));
+        binding.btnBgLog.setTextColor(ContextCompat.getColor(
+                requireContext(),
+                active ? R.color.vg_on_accent : R.color.vg_btn_primary_fg));
     }
 
     private void wireChannelToggles() {
@@ -120,7 +168,6 @@ public final class LiveScopeFragment extends Fragment {
         int current = binding.oscilloscope.getActiveChannels();
         int next = current ^ flag;
         if (next == 0) {
-            // Keep at least one visible trace on screen.
             return;
         }
         binding.oscilloscope.setActiveChannels(next);
@@ -176,12 +223,11 @@ public final class LiveScopeFragment extends Fragment {
         }
     }
 
-    private void render(LiveScopeViewModel.UiSnapshot snap) {
+    private void render(LiveTelemetryHub.UiSnapshot snap) {
         if (binding == null || snap == null) {
             return;
         }
 
-        // Status chip
         int dotColorRes;
         int statusTextRes;
         if (snap.paused) {
@@ -208,20 +254,22 @@ public final class LiveScopeFragment extends Fragment {
                 ColorStateList.valueOf(ContextCompat.getColor(requireContext(), dotColorRes)));
         binding.btnPauseResume.setText(snap.paused ? R.string.scope_resume : R.string.scope_pause);
 
-        // Subtitle notes 2S pack cleanly without extra noisy pill
         binding.tvScopeSubtitle.setText(snap.dualCell
                 ? getString(R.string.scope_subtitle) + " · " + getString(R.string.scope_dual_cell_tag)
                 : getString(R.string.scope_subtitle));
 
-        // Hero power readout
         binding.tvScopePower.setText(String.format(Locale.US, "%+.1f W", snap.netPowerW));
-        if (snap.charging && snap.estWallW > 0.1f) {
+        if (snap.backgroundLogging && snap.activeSessionId > 0L) {
+            binding.tvScopeMeta.setText(getString(
+                    R.string.scope_session_saved_fmt, snap.activeSessionId, snap.savedSamples));
+        } else if (snap.backgroundLogging) {
+            binding.tvScopeMeta.setText(R.string.scope_waiting_charger_log);
+        } else if (snap.charging && snap.estWallW > 0.1f) {
             binding.tvScopeMeta.setText(getString(R.string.scope_wall_fmt, snap.estWallW));
         } else {
             binding.tvScopeMeta.setText(R.string.scope_plug_in_hint);
         }
 
-        // CC->CV preview ETA strip (full learned model & 80% alarm land in Phase 6)
         CcCvPredictor.EtaEstimate eta = snap.etaTo80;
         if (snap.charging && eta != null && !eta.indeterminate) {
             binding.tvScopeEta.setVisibility(View.VISIBLE);
@@ -237,13 +285,11 @@ public final class LiveScopeFragment extends Fragment {
             binding.tvScopeEta.setVisibility(View.GONE);
         }
 
-        // 2x2 tabular figures
         binding.tvMetricCurrent.setText(String.format(Locale.US, "%+.0f mA", snap.currentMa));
         binding.tvMetricVoltage.setText(String.format(Locale.US, "%d mV", snap.voltageMv));
         binding.tvMetricTemp.setText(String.format(Locale.US, "%.1f °C", snap.tempC));
         binding.tvMetricSlope.setText(String.format(Locale.US, "%+.2f °C/m", snap.slopeCPerMin));
 
-        // Thermal state indicator on Heat rate label only when elevated
         if (snap.thermalLevel == ThermalSlopeDetector.Level.CRITICAL) {
             binding.tvMetricSlopeLabel.setText(R.string.scope_thermal_critical);
             binding.tvMetricSlopeLabel.setTextColor(

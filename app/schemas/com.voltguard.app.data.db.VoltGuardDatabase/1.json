@@ -1,0 +1,377 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "b605a4701b7473c1e5d5698232b05987",
+    "entities": [
+      {
+        "tableName": "charger_profiles",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT, `ratedWatts` INTEGER NOT NULL, `avgMeasuredWatts` REAL NOT NULL, `peakWatts` REAL NOT NULL, `avgVoltageMv` REAL NOT NULL, `voltageSagMv` REAL NOT NULL, `avgTempSlopeCPerMin` REAL NOT NULL, `fittedKneeSoc` REAL NOT NULL, `fittedDecayK` REAL NOT NULL, `sessionCount` INTEGER NOT NULL, `verdict` TEXT, `lastTestedMs` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ratedWatts",
+            "columnName": "ratedWatts",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "avgMeasuredWatts",
+            "columnName": "avgMeasuredWatts",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "peakWatts",
+            "columnName": "peakWatts",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "avgVoltageMv",
+            "columnName": "avgVoltageMv",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "voltageSagMv",
+            "columnName": "voltageSagMv",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "avgTempSlopeCPerMin",
+            "columnName": "avgTempSlopeCPerMin",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fittedKneeSoc",
+            "columnName": "fittedKneeSoc",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fittedDecayK",
+            "columnName": "fittedDecayK",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessionCount",
+            "columnName": "sessionCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "verdict",
+            "columnName": "verdict",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lastTestedMs",
+            "columnName": "lastTestedMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "charge_sessions",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `chargerProfileId` INTEGER, `startTimeMs` INTEGER NOT NULL, `endTimeMs` INTEGER NOT NULL, `startSoc` INTEGER NOT NULL, `endSoc` INTEGER NOT NULL, `startChargeCounterUah` INTEGER NOT NULL, `endChargeCounterUah` INTEGER NOT NULL, `integratedMah` REAL NOT NULL, `estimatedFullMah` REAL NOT NULL, `peakWatts` REAL NOT NULL, `avgWatts` REAL NOT NULL, `maxTempC` REAL NOT NULL, `maxTempSlopeCPerMin` REAL NOT NULL, `gapCount` INTEGER NOT NULL, `confidenceScore` INTEGER NOT NULL, `isDualCell` INTEGER NOT NULL, `eligibleForHealth` INTEGER NOT NULL, `active` INTEGER NOT NULL, FOREIGN KEY(`chargerProfileId`) REFERENCES `charger_profiles`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "chargerProfileId",
+            "columnName": "chargerProfileId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "startTimeMs",
+            "columnName": "startTimeMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endTimeMs",
+            "columnName": "endTimeMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startSoc",
+            "columnName": "startSoc",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endSoc",
+            "columnName": "endSoc",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startChargeCounterUah",
+            "columnName": "startChargeCounterUah",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endChargeCounterUah",
+            "columnName": "endChargeCounterUah",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "integratedMah",
+            "columnName": "integratedMah",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "estimatedFullMah",
+            "columnName": "estimatedFullMah",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "peakWatts",
+            "columnName": "peakWatts",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "avgWatts",
+            "columnName": "avgWatts",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "maxTempC",
+            "columnName": "maxTempC",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "maxTempSlopeCPerMin",
+            "columnName": "maxTempSlopeCPerMin",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "gapCount",
+            "columnName": "gapCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "confidenceScore",
+            "columnName": "confidenceScore",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isDualCell",
+            "columnName": "isDualCell",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eligibleForHealth",
+            "columnName": "eligibleForHealth",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "active",
+            "columnName": "active",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_charge_sessions_chargerProfileId",
+            "unique": false,
+            "columnNames": [
+              "chargerProfileId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_charge_sessions_chargerProfileId` ON `${TABLE_NAME}` (`chargerProfileId`)"
+          },
+          {
+            "name": "index_charge_sessions_startTimeMs",
+            "unique": false,
+            "columnNames": [
+              "startTimeMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_charge_sessions_startTimeMs` ON `${TABLE_NAME}` (`startTimeMs`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "charger_profiles",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "chargerProfileId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "telemetry_samples",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sessionId` INTEGER NOT NULL, `recordedWallMs` INTEGER NOT NULL, `elapsedMs` INTEGER NOT NULL, `socPct` INTEGER NOT NULL, `currentMa` REAL NOT NULL, `voltageMv` INTEGER NOT NULL, `powerW` REAL NOT NULL, `tempTenthsC` INTEGER NOT NULL, `tempSlopeCPerMin` REAL NOT NULL, `status` INTEGER NOT NULL, `pluggedType` INTEGER NOT NULL, FOREIGN KEY(`sessionId`) REFERENCES `charge_sessions`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessionId",
+            "columnName": "sessionId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recordedWallMs",
+            "columnName": "recordedWallMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "elapsedMs",
+            "columnName": "elapsedMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "socPct",
+            "columnName": "socPct",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "currentMa",
+            "columnName": "currentMa",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "voltageMv",
+            "columnName": "voltageMv",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "powerW",
+            "columnName": "powerW",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tempTenthsC",
+            "columnName": "tempTenthsC",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tempSlopeCPerMin",
+            "columnName": "tempSlopeCPerMin",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pluggedType",
+            "columnName": "pluggedType",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_telemetry_samples_sessionId_elapsedMs",
+            "unique": false,
+            "columnNames": [
+              "sessionId",
+              "elapsedMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_telemetry_samples_sessionId_elapsedMs` ON `${TABLE_NAME}` (`sessionId`, `elapsedMs`)"
+          },
+          {
+            "name": "index_telemetry_samples_recordedWallMs",
+            "unique": false,
+            "columnNames": [
+              "recordedWallMs"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_telemetry_samples_recordedWallMs` ON `${TABLE_NAME}` (`recordedWallMs`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "charge_sessions",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "sessionId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b605a4701b7473c1e5d5698232b05987')"
+    ]
+  }
+}

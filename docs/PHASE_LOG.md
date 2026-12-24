@@ -86,8 +86,26 @@ Every completed phase appends its audit notes, verification gate results, and Gi
 
 ---
 
+## Phase 4 — Foreground Service (`specialUse`), Notifications & Room SQLite
+- **Date:** 2026-12-25
+- **Status:** ✅ Complete (committed & pushed to [manvajar18/VoltGuard](https://github.com/manvajar18/VoltGuard))
+- **Deliverables Added:**
+  - Room v1 schema (`app/schemas/com.voltguard.app.data.db.VoltGuardDatabase/1.json`, `12,193 B`): `ChargerProfileEntity`, `ChargeSessionEntity`, `TelemetrySampleEntity`, 3 DAOs, `VoltGuardDatabase` (zero main-thread queries)
+  - `data/BatteryRepository.java` (dedicated `vg-db-writer` thread, 15-sample batched Room transactions, stale active-session cleanup, 30-day sample pruning)
+  - `service/MaintenanceWorker.java` (daily `WorkManager` retention job keeping `charge_sessions` / `charger_profiles` forever and raw 1 Hz samples <= 30 days)
+  - `service/LiveTelemetryHub.java` (process-wide shared ring buffer & `LiveData` hub eliminating duplicate polling)
+  - `service/ChargingMonitorService.java` (user-initiated `specialUse` foreground service, silent ongoing notification `W · % · °C` with `Pause/Resume` and `Stop`, automatic `CoulombIntegrator` session open/checkpoint/close, safe flush on `onDestroy`)
+  - Updated `VoltGuardApp.java` (notification channel + daily WorkManager), `LiveScopeViewModel.java` (yields to FGS cleanly), `LiveScopeFragment.java` + `fragment_live_scope.xml` (`Log bg` / `Stop log` + `POST_NOTIFICATIONS` prompt + saved sample count), `AndroidManifest.xml` (`PROPERTY_SPECIAL_USE_FGS_SUBTYPE`), `strings.xml`
+- **Verification Gate Results:**
+  - Pure Java (`0` `.kt`), isolated `physics/` + `TelemetryRingBuffer` (`0` `android.*`), zero `INTERNET` in merged manifest: **PASS**
+  - Merged manifest verified `FOREGROUND_SERVICE_SPECIAL_USE` + `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`: **PASS**
+  - Room schema JSON exported (`1.json`): **PASS**
+  - `gradlew.bat testDebugUnitTest`: **PASS (28/28 tests, 0 failures, 0 errors)**
+  - `gradlew.bat assembleDebug`: **PASS** (`8.71 MB` unminified debug APK, 0 javac warnings)
+
+---
+
 ## Upcoming Phases
-- [ ] Phase 4 — Foreground service (`specialUse`), notifications & Room persistence
 - [ ] Phase 5 — Battery Health Lab (Coulomb counting) & Session History
 - [ ] Phase 6 — CC→CV ETA predictor, 80% unplug alarm & thermal slope alerts
 - [ ] Phase 7 — 60s cable benchmark, CSV/PNG export, R8 & GitHub Release v1.0.0

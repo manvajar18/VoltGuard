@@ -20,7 +20,14 @@
     <string name="scope_paused">Paused</string>
     <string name="scope_pause">Pause</string>
     <string name="scope_resume">Resume</string>
+    <string name="scope_log_bg">Log bg</string>
+    <string name="scope_stop_log">Stop log</string>
+    <string name="scope_session_saved_fmt">Session #%1$d · %2$d samples saved</string>
+    <string name="scope_waiting_charger_log">Background monitor active · waiting for charger</string>
     <string name="scope_live">Live</string>
+    <string name="notif_channel_live_name">Live charging monitor</string>
+    <string name="notif_channel_live_desc">Shows live wattage, battery level, and temperature while background logging is active</string>
+    <string name="notif_stop">Stop</string>
     <string name="scope_scrubbing">Scrubbing</string>
     <string name="scope_ch_power">Power W</string>
     <string name="scope_ch_current">Current mA</string>

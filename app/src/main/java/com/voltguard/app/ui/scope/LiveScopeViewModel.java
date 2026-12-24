@@ -4,7 +4,7 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
+import com.voltguard.app.VoltGuardApp;
 import com.voltguard.app.data.PrefsStore;
 import com.voltguard.app.hardware.BatterySampleReader;
 import com.voltguard.app.hardware.DesignCapacityResolver;
@@ -16,127 +16,107 @@ import com.voltguard.app.physics.CcCvPredictor;
 import com.voltguard.app.physics.OemCalibrationRules;
 import com.voltguard.app.physics.PowerAnalyzer;
 import com.voltguard.app.physics.ThermalSlopeDetector;
+import com.voltguard.app.service.ChargingMonitorService;
+import com.voltguard.app.service.LiveTelemetryHub;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Owns the 1 Hz hardware telemetry sampler, ring buffer, thermal slope detector,
- * and live readouts for {@link LiveScopeFragment}. Survives configuration changes cleanly.
+ * Coordinates Live Scope UI with {@link LiveTelemetryHub}.
+ *
+ * <p>When {@link ChargingMonitorService} is running, sampling happens solely in the foreground
+ * service (zero duplicate polling). Otherwise, a lightweight local 1 Hz sampler feeds the same
+ * shared ring buffer while the UI is open.
  */
 public final class LiveScopeViewModel extends AndroidViewModel {
-    public static final class UiSnapshot {
-        public final float netPowerW;
-        public final float estWallW;
-        public final float currentMa;
-        public final int voltageMv;
-        public final float tempC;
-        public final float slopeCPerMin;
-        public final int socPct;
-        public final boolean charging;
-        public final boolean dualCell;
-        public final boolean paused;
-        public final OemCalibrationRules.Status calStatus;
-        public final ThermalSlopeDetector.Level thermalLevel;
-        public final CcCvPredictor.EtaEstimate etaTo80;
-
-        public UiSnapshot(
-                float netPowerW,
-                float estWallW,
-                float currentMa,
-                int voltageMv,
-                float tempC,
-                float slopeCPerMin,
-                int socPct,
-                boolean charging,
-                boolean dualCell,
-                boolean paused,
-                OemCalibrationRules.Status calStatus,
-                ThermalSlopeDetector.Level thermalLevel,
-                CcCvPredictor.EtaEstimate etaTo80) {
-            this.netPowerW = netPowerW;
-            this.estWallW = estWallW;
-            this.currentMa = currentMa;
-            this.voltageMv = voltageMv;
-            this.tempC = tempC;
-            this.slopeCPerMin = slopeCPerMin;
-            this.socPct = socPct;
-            this.charging = charging;
-            this.dualCell = dualCell;
-            this.paused = paused;
-            this.calStatus = calStatus;
-            this.thermalLevel = thermalLevel;
-            this.etaTo80 = etaTo80;
-        }
-    }
-
     private static final float TARGET_SOC_PREVIEW = 80.0f;
     private static final float EWMA_ALPHA = 0.25f;
 
+    private final LiveTelemetryHub hub = LiveTelemetryHub.getInstance();
     private final BatterySampleReader sampleReader;
     private final OemCalibrationEngine calibrationEngine;
     private final DesignCapacityResolver capacityResolver;
     private final ThermalSlopeDetector slopeDetector = new ThermalSlopeDetector();
-    private final TelemetryRingBuffer ringBuffer = new TelemetryRingBuffer();
-    private final MutableLiveData<UiSnapshot> liveUi = new MutableLiveData<>();
 
-    private final ScheduledExecutorService sampler = Executors.newSingleThreadScheduledExecutor(r -> {
-        Thread t = new Thread(r, "vg-scope-sampler");
+    private final ScheduledExecutorService fallbackSampler = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "vg-scope-preview");
         t.setDaemon(true);
         return t;
     });
 
-    private volatile boolean paused = false;
+    private volatile boolean localPaused = false;
     private float ewmaChargeCurrentMa = 0f;
-    private UiSnapshot lastSnapshot;
 
     public LiveScopeViewModel(@NonNull Application application) {
         super(application);
-        PrefsStore prefs = new PrefsStore(application);
+        PrefsStore prefs = VoltGuardApp.getRepository(application).getPrefsStore();
         sampleReader = new BatterySampleReader(application);
         calibrationEngine = new OemCalibrationEngine(prefs);
         capacityResolver = new DesignCapacityResolver(application, prefs);
 
-        sampler.scheduleAtFixedRate(this::sampleTick, 0L, 1000L, TimeUnit.MILLISECONDS);
+        fallbackSampler.scheduleAtFixedRate(this::previewTick, 0L, 1000L, TimeUnit.MILLISECONDS);
     }
 
     public TelemetryRingBuffer getRingBuffer() {
-        return ringBuffer;
+        return hub.getRingBuffer();
     }
 
-    public LiveData<UiSnapshot> getUiSnapshot() {
-        return liveUi;
+    public LiveData<LiveTelemetryHub.UiSnapshot> getUiSnapshot() {
+        return hub.getSnapshot();
+    }
+
+    public LiveData<Boolean> getServiceRunning() {
+        return hub.getServiceRunning();
     }
 
     public boolean isPaused() {
-        return paused;
+        LiveTelemetryHub.UiSnapshot latest = hub.getLatestSnapshot();
+        return hub.isServiceRunning() && latest != null ? latest.paused : localPaused;
     }
 
-    public void setPaused(boolean shouldPause) {
-        this.paused = shouldPause;
-        UiSnapshot prev = lastSnapshot;
+    public boolean isServiceRunning() {
+        return hub.isServiceRunning();
+    }
+
+    public void togglePause() {
+        if (hub.isServiceRunning()) {
+            ChargingMonitorService.togglePause(getApplication());
+            return;
+        }
+        localPaused = !localPaused;
+        LiveTelemetryHub.UiSnapshot prev = hub.getLatestSnapshot();
         if (prev != null) {
-            UiSnapshot updated = new UiSnapshot(
-                    prev.netPowerW,
-                    prev.estWallW,
-                    prev.currentMa,
-                    prev.voltageMv,
-                    prev.tempC,
-                    prev.slopeCPerMin,
-                    prev.socPct,
-                    prev.charging,
-                    prev.dualCell,
-                    shouldPause,
-                    prev.calStatus,
-                    prev.thermalLevel,
-                    prev.etaTo80);
-            lastSnapshot = updated;
-            liveUi.postValue(updated);
+            hub.postSnapshot(new LiveTelemetryHub.UiSnapshot(
+                    prev.netPowerW, prev.estWallW, prev.currentMa, prev.voltageMv,
+                    prev.tempC, prev.slopeCPerMin, prev.socPct, prev.charging,
+                    prev.dualCell, localPaused, false, -1L, 0,
+                    prev.calStatus, prev.thermalLevel, prev.etaTo80));
         }
     }
 
-    private void sampleTick() {
-        if (paused) {
+    public void resumeLive() {
+        if (hub.isServiceRunning()) {
+            LiveTelemetryHub.UiSnapshot latest = hub.getLatestSnapshot();
+            if (latest != null && latest.paused) {
+                ChargingMonitorService.togglePause(getApplication());
+            }
+            return;
+        }
+        localPaused = false;
+    }
+
+    public void startBackgroundLogging() {
+        ChargingMonitorService.start(getApplication());
+    }
+
+    public void stopBackgroundLogging() {
+        ChargingMonitorService.stop(getApplication());
+    }
+
+    private void previewTick() {
+        // Yield immediately whenever the foreground service owns sampling & Room writes.
+        if (hub.isServiceRunning() || localPaused) {
             return;
         }
         RawBatterySnapshot raw = sampleReader.read();
@@ -157,7 +137,7 @@ public final class LiveScopeViewModel extends AndroidViewModel {
             ewmaChargeCurrentMa = 0f;
         }
 
-        ringBuffer.append(
+        hub.getRingBuffer().append(
                 cal.elapsedNanos,
                 cal.currentMa,
                 cal.voltageMv,
@@ -179,7 +159,7 @@ public final class LiveScopeViewModel extends AndroidViewModel {
                     CcCvModelParams.defaultPrior());
         }
 
-        UiSnapshot next = new UiSnapshot(
+        hub.postSnapshot(new LiveTelemetryHub.UiSnapshot(
                 netW,
                 estWallW,
                 cal.currentMa,
@@ -190,16 +170,17 @@ public final class LiveScopeViewModel extends AndroidViewModel {
                 cal.charging,
                 calSnap.dualCellSeries,
                 false,
+                false,
+                -1L,
+                0,
                 calSnap.status,
                 therm.level,
-                eta);
-        lastSnapshot = next;
-        liveUi.postValue(next);
+                eta));
     }
 
     @Override
     protected void onCleared() {
-        sampler.shutdownNow();
+        fallbackSampler.shutdownNow();
         super.onCleared();
     }
 }

@@ -13,7 +13,7 @@
 | Android Studio | `M:\Android Studio` (`AndroidStudio2026.2.2`, bundled JBR 25.0.4.1) | Ready |
 | Standalone JDK | `C:\Users\manva\.jdks\jbr-21.0.11\bin\java.exe` (OpenJDK 21.0.11) | Use as `JAVA_HOME` for CLI Gradle builds (exceeds JDK 17 requirement) |
 | Android SDK | `C:\Users\manva\AppData\Local\Android\Sdk` | `platform-tools` (`adb` 37.0.3), `emulator`, `system-images`, `build-tools` `34.0.0` & `36.0.0` |
-| Installed Platforms | `android-34`, `android-37.0` (`sources/android-37.0`) | Note: `android-36` is not installed yet; in Phase 1 we will either use `compileSdk 37` (if AGP 9.x supports it cleanly) or install `android-36` via SDK Manager |
+| Installed Platforms | `android-34`, `android-37.0` (`sources/android-37.0`) | Locked `compileSdk 37`, `targetSdk 37` with AGP `9.5.3` + Gradle `9.6.0` (verified in Phase 1) |
 | Cached Gradle | `gradle-9.6.0-bin` (and `gradle-8.7-bin`) | Ready for fast wrapper setup in Phase 1 |
 | GitHub CLI (`gh`) | Connected via GitHub plugin (`manvajar18`) | Remote: `https://github.com/manvajar18/VoltGuard` (public, ready for Phase commits & Releases) |
 

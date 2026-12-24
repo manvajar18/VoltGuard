@@ -32,8 +32,24 @@ Every completed phase appends its audit notes, verification gate results, and Gi
 
 ---
 
+## Phase 1 — Gradle Skeleton & Pure-Java Physics Core
+- **Date:** 2026-12-24
+- **Status:** ✅ Complete (committed & pushed to [manvajar18/VoltGuard](https://github.com/manvajar18/VoltGuard))
+- **Build Configuration Locked:**
+  - AGP `9.5.3` · Gradle Wrapper `9.6.0` · `compileSdk 37` · `targetSdk 37` · `minSdk 26` · Java `17` target (built with OpenJDK `21.0.11`)
+  - Dependencies: `appcompat:1.8.0`, `material:1.14.0`, `constraintlayout:2.2.0`, `lifecycle-viewmodel:2.11.1`, `lifecycle-livedata:2.11.1`, `room-runtime:2.8.5` (+ `annotationProcessor room-compiler:2.8.5`), `work-runtime:2.12.0`, `junit:4.13.2`
+  - Zero Kotlin files, zero KSP/KAPT, zero `INTERNET` permission
+- **Physics Engine (`com.voltguard.app.physics`, zero `android.*` imports):**
+  - `CalibratedSample.java`, `OemCalibrationRules.java`, `PowerAnalyzer.java`, `CoulombIntegrator.java`, `ThermalSlopeDetector.java`, `CcCvModelParams.java`, `CcCvPredictor.java`, `HealthEstimator.java`, `ChargerBenchmarkEngine.java`
+- **Verification Gate Results:**
+  - `zero android.* imports` in `physics/`: **PASS**
+  - `zero .kt files` in `app/`: **PASS**
+  - `gradlew.bat testDebugUnitTest`: **PASS (25/25 tests, 0 failures, 0 errors)**
+  - `gradlew.bat assembleDebug`: **PASS** (unminified debug APK `7.32 MB`; R8 release shrinking happens in Phase 7)
+
+---
+
 ## Upcoming Phases
-- [ ] Phase 1 — Gradle skeleton & pure-Java `physics/` engine + JUnit 4 suite
 - [ ] Phase 2 — Hardware layer, OEM auto-calibration & Raw Diagnostics screen
 - [ ] Phase 3 — 60fps `OscilloscopeView` & Live Scope dashboard UI
 - [ ] Phase 4 — Foreground service (`specialUse`), notifications & Room persistence

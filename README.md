@@ -2,7 +2,7 @@
 
 **Charger, Cable Tester & Real Battery Physics Lab for Android** — 100% pure Java, ₹0 to build and run forever, zero cloud, zero `INTERNET` permission.
 
-> **Current Status:** Phase 0 Complete (repo initialized, toolchain audited, Day-1 specs and design tokens frozen). No app code written yet — we ship strictly phase-by-phase with verification gates and a commit after every phase.
+> **Current Status:** Phase 1 Complete (AGP `9.5.3` + Gradle `9.6.0` pure-Java skeleton, zero-Android `physics/` engine, **25/25 JUnit 4 tests green**, `assembleDebug` passing). Next up: Phase 2 (Hardware Layer, OEM Auto-Calibration & Raw Diagnostics).
 
 ## Why VoltGuard
 Modern 65W–120W fast chargers, fake cables, cheap power banks, and hot summers degrade phone batteries quietly. Most "battery apps" show meaningless `%` bars. VoltGuard replaces a ₹1,200 USB power meter on-device with real hardware telemetry:
@@ -26,8 +26,8 @@ Modern 65W–120W fast chargers, fake cables, cheap power banks, and hot summers
 | Phase | Scope | Status |
 | :--- | :--- | :--- |
 | **Phase 0** | Toolchain audit, Git repo, frozen architecture & design tokens | ✅ Complete |
-| **Phase 1** | Pure-Java Gradle skeleton (AGP 9.x), `physics/` engine & JUnit 4 suite | ⏳ Next |
-| **Phase 2** | `BatteryManager` reader, OEM `μA`/`mA` + sign + `2S` auto-calibration & Raw Diagnostics | ⬜ Pending |
+| **Phase 1** | Pure-Java Gradle skeleton (AGP `9.5.3`), `physics/` engine & JUnit 4 suite (25/25) | ✅ Complete |
+| **Phase 2** | `BatteryManager` reader, OEM `μA`/`mA` + sign + `2S` auto-calibration & Raw Diagnostics | ⏳ Next |
 | **Phase 3** | 60fps zero-alloc `OscilloscopeView` & Live Dashboard UI | ⬜ Pending |
 | **Phase 4** | Foreground monitoring service (`specialUse`), notifications & Room SQLite | ⬜ Pending |
 | **Phase 5** | Battery Health Lab (Coulomb counting) & Session History replay | ⬜ Pending |

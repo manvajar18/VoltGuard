@@ -119,6 +119,7 @@ Every completed phase appends its audit notes, verification gate results, and Gi
   - Pure Java (`0` `.kt`), isolated `physics/` + `TelemetryRingBuffer` + `FormatUtils` (`0` `android.*`), zero `INTERNET` in merged manifest: **PASS**
   - `gradlew.bat testDebugUnitTest`: **PASS (31/31 tests, 0 failures, 0 errors)**
   - `gradlew.bat assembleDebug`: **PASS** (`8.73 MB` unminified debug APK, 0 warnings)
+  - **Real-device test PASSED on `vivo V2339` (Android 16 / API 36):** `0` crashes / `0` logcat errors across `Scope`, `Health` (`736` cycles, `5500 mAh`), `History`, and live touch-scrub tooltip (`-5s 1.0W 243mA 4.04V`). Tightened channel pill labels (`Power`, `Current`, `Voltage`, `Heat`) so all 4 fit cleanly on one row with zero clipping.
 
 ---
 

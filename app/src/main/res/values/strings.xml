@@ -29,10 +29,10 @@
     <string name="notif_channel_live_desc">Shows live wattage, battery level, and temperature while background logging is active</string>
     <string name="notif_stop">Stop</string>
     <string name="scope_scrubbing">Scrubbing</string>
-    <string name="scope_ch_power">Power W</string>
-    <string name="scope_ch_current">Current mA</string>
-    <string name="scope_ch_voltage">Voltage V</string>
-    <string name="scope_ch_slope">Heat °C/min</string>
+    <string name="scope_ch_power">Power</string>
+    <string name="scope_ch_current">Current</string>
+    <string name="scope_ch_voltage">Voltage</string>
+    <string name="scope_ch_slope">Heat</string>
     <string name="scope_win_30s">30s</string>
     <string name="scope_win_2m">2m</string>
     <string name="scope_win_10m">10m</string>

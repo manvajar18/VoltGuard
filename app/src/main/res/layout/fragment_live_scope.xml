@@ -79,11 +79,23 @@
                 android:id="@+id/btnOpenDiagnostics"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_surface_raised"
                 android:contentDescription="@string/scope_open_diagnostics"
                 android:padding="8dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_diagnostics"
+                app:tint="@color/vg_text_secondary" />
+
+            <ImageButton
+                android:id="@+id/btnOpenSettings"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_surface_raised"
+                android:contentDescription="@string/scope_open_settings"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_settings"
                 app:tint="@color/vg_text_secondary" />
         </LinearLayout>
 

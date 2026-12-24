@@ -10,6 +10,7 @@ import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 import com.voltguard.app.data.BatteryRepository;
 import com.voltguard.app.data.PrefsStore;
+import com.voltguard.app.service.AlertController;
 import com.voltguard.app.service.ChargingMonitorService;
 import com.voltguard.app.service.MaintenanceWorker;
 import java.util.concurrent.TimeUnit;
@@ -50,6 +51,25 @@ public final class VoltGuardApp extends Application {
         liveChannel.setSound(null, null);
         liveChannel.enableVibration(false);
         nm.createNotificationChannel(liveChannel);
+
+        // Alert channels silence OS auto-chime so AlertController toggles stay single-source.
+        NotificationChannel unplugChannel = new NotificationChannel(
+                AlertController.CHANNEL_UNPLUG_ID,
+                getString(R.string.notif_channel_unplug_name),
+                NotificationManager.IMPORTANCE_HIGH);
+        unplugChannel.setDescription(getString(R.string.notif_channel_unplug_desc));
+        unplugChannel.setSound(null, null);
+        unplugChannel.enableVibration(false);
+        nm.createNotificationChannel(unplugChannel);
+
+        NotificationChannel thermalChannel = new NotificationChannel(
+                AlertController.CHANNEL_THERMAL_ID,
+                getString(R.string.notif_channel_thermal_name),
+                NotificationManager.IMPORTANCE_HIGH);
+        thermalChannel.setDescription(getString(R.string.notif_channel_thermal_desc));
+        thermalChannel.setSound(null, null);
+        thermalChannel.enableVibration(false);
+        nm.createNotificationChannel(thermalChannel);
     }
 
     private void scheduleDailyRetentionWork() {

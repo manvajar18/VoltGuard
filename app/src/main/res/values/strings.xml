@@ -12,10 +12,11 @@
     <string name="scope_title">VoltGuard</string>
     <string name="scope_subtitle">Live power oscilloscope</string>
     <string name="scope_open_diagnostics">Open hardware diagnostics</string>
+    <string name="scope_open_settings">Open settings</string>
     <string name="scope_net_power_label">Net battery power</string>
     <string name="scope_wall_fmt">Est. wall draw %1$.1f W</string>
-    <string name="scope_eta_fmt">Est. to 80%%: %1$s (linear %2$s)</string>
-    <string name="scope_eta_reached">At or above 80% target</string>
+    <string name="scope_eta_dynamic_fmt">Est. to %1$d%%: %2$s (linear %3$s · %4$s)</string>
+    <string name="scope_eta_reached_fmt">At or above %1$d%% charge target</string>
     <string name="scope_plug_in_hint">Plug in a charger to measure real wattage</string>
     <string name="scope_paused">Paused</string>
     <string name="scope_pause">Pause</string>
@@ -27,7 +28,31 @@
     <string name="scope_live">Live</string>
     <string name="notif_channel_live_name">Live charging monitor</string>
     <string name="notif_channel_live_desc">Shows live wattage, battery level, and temperature while background logging is active</string>
+    <string name="notif_channel_unplug_name">Unplug target alarm</string>
+    <string name="notif_channel_unplug_desc">Alerts once when battery reaches your target level</string>
+    <string name="notif_channel_thermal_name">Thermal safety alerts</string>
+    <string name="notif_channel_thermal_desc">Alerts when charging temperature or heating rate hits critical thresholds</string>
+    <string name="alert_snooze_5m">Snooze 5m</string>
     <string name="notif_stop">Stop</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Alarms, thermal limits, and survival guide</string>
+    <string name="settings_section_unplug">Unplug alarm</string>
+    <string name="settings_unplug_toggle">Enable charge target alarm</string>
+    <string name="settings_target_level">Target level</string>
+    <string name="settings_sound_toggle">Play notification chime</string>
+    <string name="settings_vibrate_toggle">Vibrate on alert</string>
+    <string name="settings_section_thermal">Thermal safety</string>
+    <string name="settings_thermal_toggle">Enable heat alerts</string>
+    <string name="settings_thermal_thresholds">Temperature thresholds</string>
+    <string name="settings_section_cccv">CC→CV charging curve</string>
+    <string name="settings_cccv_prior">Using default cold-start estimate</string>
+    <string name="settings_cccv_learned_fmt">Learned from %1$d session(s)</string>
+    <string name="settings_reset_cccv">Reset learned curve</string>
+    <string name="settings_cccv_reset_done">CC→CV curve reset to default</string>
+    <string name="settings_section_oem">Keep background logging alive</string>
+    <string name="settings_open_app_info">App battery info</string>
     <string name="scope_scrubbing">Scrubbing</string>
     <string name="scope_ch_power">Power</string>
     <string name="scope_ch_current">Current</string>

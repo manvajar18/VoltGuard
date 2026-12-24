@@ -29,6 +29,8 @@ public final class LiveTelemetryHub {
         public final OemCalibrationRules.Status calStatus;
         public final ThermalSlopeDetector.Level thermalLevel;
         public final CcCvPredictor.EtaEstimate etaTo80;
+        public final int targetSoc;
+        public final boolean ccCvLearned;
 
         public UiSnapshot(
                 float netPowerW,
@@ -46,7 +48,9 @@ public final class LiveTelemetryHub {
                 int savedSamples,
                 OemCalibrationRules.Status calStatus,
                 ThermalSlopeDetector.Level thermalLevel,
-                CcCvPredictor.EtaEstimate etaTo80) {
+                CcCvPredictor.EtaEstimate etaTo80,
+                int targetSoc,
+                boolean ccCvLearned) {
             this.netPowerW = netPowerW;
             this.estWallW = estWallW;
             this.currentMa = currentMa;
@@ -63,6 +67,8 @@ public final class LiveTelemetryHub {
             this.calStatus = calStatus;
             this.thermalLevel = thermalLevel;
             this.etaTo80 = etaTo80;
+            this.targetSoc = targetSoc;
+            this.ccCvLearned = ccCvLearned;
         }
     }
 

@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.SystemClock;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
@@ -16,6 +17,7 @@ import androidx.core.content.ContextCompat;
 import com.voltguard.app.R;
 import com.voltguard.app.VoltGuardApp;
 import com.voltguard.app.data.BatteryRepository;
+import com.voltguard.app.data.PrefsStore;
 import com.voltguard.app.data.db.ChargeSessionEntity;
 import com.voltguard.app.data.db.TelemetrySampleEntity;
 import com.voltguard.app.hardware.BatterySampleReader;
@@ -36,8 +38,8 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * User-initiated {@code specialUse} foreground service that logs calibrated 1 Hz charging
- * telemetry into Room SQLite and updates a quiet ongoing notification while screen is locked.
+ * User-initiated {@code specialUse} foreground service logging 1 Hz charging telemetry into
+ * Room SQLite, running online CC->CV curve fitting, and firing unplug/thermal safety alarms.
  */
 public final class ChargingMonitorService extends Service {
     public static final String CHANNEL_LIVE_ID = "vg_monitor_live";
@@ -46,18 +48,28 @@ public final class ChargingMonitorService extends Service {
     public static final String ACTION_START = "com.voltguard.app.action.START_MONITOR";
     public static final String ACTION_STOP = "com.voltguard.app.action.STOP_MONITOR";
     public static final String ACTION_TOGGLE_PAUSE = "com.voltguard.app.action.TOGGLE_PAUSE";
+    public static final String ACTION_SNOOZE_THERMAL = "com.voltguard.app.action.SNOOZE_THERMAL";
+    public static final String ACTION_REFRESH_SETTINGS = "com.voltguard.app.action.REFRESH_SETTINGS";
 
-    private static final float TARGET_SOC_PREVIEW = 80.0f;
     private static final float EWMA_ALPHA = 0.25f;
+    private static final int MAX_FIT_POINTS = 512;
 
     private BatteryRepository repository;
+    private PrefsStore prefsStore;
     private BatterySampleReader sampleReader;
     private OemCalibrationEngine calibrationEngine;
     private DesignCapacityResolver capacityResolver;
+    private AlertController alertController;
     private LiveTelemetryHub hub;
 
     private final ThermalSlopeDetector slopeDetector = new ThermalSlopeDetector();
     private final CoulombIntegrator coulombIntegrator = new CoulombIntegrator();
+
+    // Compact primitive buffers for online CC->CV curve fitting at session close.
+    private final float[] fitSocPoints = new float[MAX_FIT_POINTS];
+    private final float[] fitCurrentPoints = new float[MAX_FIT_POINTS];
+    private int fitCount = 0;
+    private int lastFitSoc = -1;
 
     private ScheduledExecutorService sampler;
     private NotificationManager notificationManager;
@@ -65,7 +77,6 @@ public final class ChargingMonitorService extends Service {
     private volatile boolean paused = false;
     private volatile boolean destroyed = false;
 
-    // Session tracking (accessed strictly on the single sampler thread, flushed on shutdown).
     private long activeSessionId = -1L;
     private ChargeSessionEntity activeSessionEntity;
     private long sessionStartElapsedNanos = 0L;
@@ -73,6 +84,8 @@ public final class ChargingMonitorService extends Service {
     private double sessionPowerSumW = 0.0;
     private int sessionSampleCount = 0;
     private float ewmaChargeCurrentMa = 0f;
+    private int cachedTargetSoc = PrefsStore.DEFAULT_UNPLUG_TARGET;
+    private CcCvModelParams cachedCcCvParams = CcCvModelParams.defaultPrior();
 
     public static void start(Context context) {
         Intent intent = new Intent(context, ChargingMonitorService.class);
@@ -92,16 +105,28 @@ public final class ChargingMonitorService extends Service {
         context.startService(intent);
     }
 
+    public static void notifySettingsChanged(Context context) {
+        if (!LiveTelemetryHub.getInstance().isServiceRunning()) {
+            return;
+        }
+        Intent intent = new Intent(context, ChargingMonitorService.class);
+        intent.setAction(ACTION_REFRESH_SETTINGS);
+        context.startService(intent);
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
         repository = VoltGuardApp.getRepository(this);
+        prefsStore = repository.getPrefsStore();
         sampleReader = new BatterySampleReader(this);
-        calibrationEngine = new OemCalibrationEngine(repository.getPrefsStore());
-        capacityResolver = new DesignCapacityResolver(this, repository.getPrefsStore());
+        calibrationEngine = new OemCalibrationEngine(prefsStore);
+        capacityResolver = new DesignCapacityResolver(this, prefsStore);
+        alertController = new AlertController(this, prefsStore);
         hub = LiveTelemetryHub.getInstance();
         notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
+        refreshCachedPrefs();
         promoteToForeground(buildNotification("Starting monitor…", "Tap to view live oscilloscope"));
         hub.setServiceRunning(true);
 
@@ -119,6 +144,11 @@ public final class ChargingMonitorService extends Service {
         if (ACTION_STOP.equals(action)) {
             stopSelf();
             return START_NOT_STICKY;
+        } else if (ACTION_SNOOZE_THERMAL.equals(action)) {
+            slopeDetector.snoozeCritical(SystemClock.elapsedRealtimeNanos());
+            alertController.cancelThermalNotification();
+        } else if (ACTION_REFRESH_SETTINGS.equals(action)) {
+            refreshCachedPrefs();
         } else if (ACTION_TOGGLE_PAUSE.equals(action)) {
             paused = !paused;
             repository.flushPendingAsync();
@@ -128,7 +158,8 @@ public final class ChargingMonitorService extends Service {
                         prev.netPowerW, prev.estWallW, prev.currentMa, prev.voltageMv,
                         prev.tempC, prev.slopeCPerMin, prev.socPct, prev.charging,
                         prev.dualCell, paused, true, activeSessionId,
-                        savedSamplesInSession, prev.calStatus, prev.thermalLevel, prev.etaTo80);
+                        savedSamplesInSession, prev.calStatus, prev.thermalLevel,
+                        prev.etaTo80, cachedTargetSoc, cachedCcCvParams.sessionCount > 0);
                 hub.postSnapshot(updated);
                 updateNotification(updated);
             }
@@ -156,12 +187,13 @@ public final class ChargingMonitorService extends Service {
             }
         }
 
-        // Flush any remaining buffered samples & close active session cleanly on a short worker.
         final ChargeSessionEntity toClose = activeSessionEntity;
         final CoulombIntegrator.SessionResult finalResult =
                 toClose != null ? coulombIntegrator.buildResult() : null;
         final double sumW = sessionPowerSumW;
         final int cnt = sessionSampleCount;
+        fitAndPersistCcCvModel();
+
         new Thread(() -> {
             repository.flushPendingBlocking();
             if (toClose != null && finalResult != null) {
@@ -171,6 +203,12 @@ public final class ChargingMonitorService extends Service {
         }, "vg-fgs-flush").start();
 
         super.onDestroy();
+    }
+
+    private void refreshCachedPrefs() {
+        cachedTargetSoc = prefsStore.getUnplugTargetSoc();
+        cachedCcCvParams = prefsStore.loadCcCvParams();
+        slopeDetector.setThresholds(prefsStore.getThermalThresholds());
     }
 
     private void tickSafe() {
@@ -205,13 +243,16 @@ public final class ChargingMonitorService extends Service {
                 cal.getTempC(),
                 cal.socPct);
 
-        // Manage Room session lifecycle automatically based on charging state.
         if (raw.isPluggedIn() && raw.isCharging()) {
             ensureActiveSession(raw, cal, calSnap.dualCellSeries);
             recordSessionSample(raw, cal, netW, therm.slope60sCPerMin);
         } else if (activeSessionEntity != null) {
             closeActiveSession();
         }
+
+        // Check unplug target & critical thermal alerts
+        alertController.checkUnplugTarget(cal.socPct, cal.charging, raw.isPluggedIn());
+        alertController.checkThermal(therm);
 
         CcCvPredictor.EtaEstimate eta = null;
         if (cal.charging) {
@@ -220,10 +261,10 @@ public final class ChargingMonitorService extends Service {
             float effectiveMa = ewmaChargeCurrentMa > 50f ? ewmaChargeCurrentMa : cal.currentMa;
             eta = CcCvPredictor.estimateEta(
                     cal.socPct,
-                    TARGET_SOC_PREVIEW,
+                    cachedTargetSoc,
                     capMah,
                     effectiveMa,
-                    CcCvModelParams.defaultPrior());
+                    cachedCcCvParams);
         }
 
         LiveTelemetryHub.UiSnapshot snapshot = new LiveTelemetryHub.UiSnapshot(
@@ -242,7 +283,9 @@ public final class ChargingMonitorService extends Service {
                 savedSamplesInSession,
                 calSnap.status,
                 therm.level,
-                eta);
+                eta,
+                cachedTargetSoc,
+                cachedCcCvParams.sessionCount > 0);
         hub.postSnapshot(snapshot);
         updateNotification(snapshot);
     }
@@ -252,6 +295,9 @@ public final class ChargingMonitorService extends Service {
             return;
         }
         coulombIntegrator.reset();
+        fitCount = 0;
+        lastFitSoc = -1;
+
         ChargeSessionEntity entity = new ChargeSessionEntity();
         entity.startTimeMs = raw.wallTimeMs;
         entity.endTimeMs = raw.wallTimeMs;
@@ -279,6 +325,16 @@ public final class ChargingMonitorService extends Service {
         coulombIntegrator.addSample(cal);
         sessionPowerSumW += Math.max(0f, netW);
         sessionSampleCount++;
+
+        // Collect 1 curve-fitting point per SoC% change (or every 15s) while charging.
+        if (fitCount < MAX_FIT_POINTS
+                && cal.currentMa > 100f
+                && (cal.socPct != lastFitSoc || savedSamplesInSession % 15 == 0)) {
+            fitSocPoints[fitCount] = cal.socPct;
+            fitCurrentPoints[fitCount] = cal.currentMa;
+            fitCount++;
+            lastFitSoc = cal.socPct;
+        }
 
         if (netW > activeSessionEntity.peakWatts) {
             activeSessionEntity.peakWatts = netW;
@@ -312,7 +368,6 @@ public final class ChargingMonitorService extends Service {
         repository.enqueueSample(row);
         savedSamplesInSession++;
 
-        // Checkpoint session summary every 15 samples alongside batch flush.
         if (savedSamplesInSession % BatteryRepository.DEFAULT_BATCH_SIZE == 0) {
             CoulombIntegrator.SessionResult mid = coulombIntegrator.buildResult();
             applyResultToEntity(activeSessionEntity, mid, sessionPowerSumW, sessionSampleCount, true);
@@ -321,6 +376,7 @@ public final class ChargingMonitorService extends Service {
     }
 
     private void closeActiveSession() {
+        fitAndPersistCcCvModel();
         repository.flushPendingAsync();
         CoulombIntegrator.SessionResult result = coulombIntegrator.buildResult();
         applyResultToEntity(activeSessionEntity, result, sessionPowerSumW, sessionSampleCount, false);
@@ -330,6 +386,21 @@ public final class ChargingMonitorService extends Service {
         savedSamplesInSession = 0;
         sessionPowerSumW = 0.0;
         sessionSampleCount = 0;
+    }
+
+    private void fitAndPersistCcCvModel() {
+        if (fitCount < 10) {
+            return;
+        }
+        CcCvModelParams previous = prefsStore.loadCcCvParams();
+        CcCvModelParams updated = CcCvPredictor.fitFromSession(
+                fitSocPoints, fitCurrentPoints, fitCount, previous);
+        if (updated.sessionCount > previous.sessionCount) {
+            prefsStore.saveCcCvParams(updated);
+            cachedCcCvParams = updated;
+        }
+        fitCount = 0;
+        lastFitSoc = -1;
     }
 
     private static void applyResultToEntity(

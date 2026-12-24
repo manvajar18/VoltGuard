@@ -2,7 +2,7 @@
 
 **Charger, Cable Tester & Real Battery Physics Lab for Android** — 100% pure Java, ₹0 to build and run forever, zero cloud, zero `INTERNET` permission.
 
-> **Current Status:** Phase 5 Complete (`HealthLabFragment` real Coulomb health `% ± %`, `ΔchargeCounter` cross-check, API 34+ cycle count, `HistoryFragment` + delete-cascade, `SessionDetailActivity` zoomable static replay; **31/31 tests green**, zero warnings, zero `INTERNET`). Next up: Phase 6 (Online CC→CV ETA Predictor, 80% Unplug Alarm, Thermal Safety Alerts & Settings).
+> **Current Status:** Phase 6 Complete (online CC→CV curve fitting, 80% unplug alarm chime/vibration, thermal slope critical alerts with hysteresis & 5-min snooze, `SettingsActivity`, and OEM survival guide; **32/32 tests green**, zero warnings, zero `INTERNET`). Next up: Phase 7 (60s Cable/Charger Benchmark, Offline CSV/PNG Export, R8 Shrinking & GitHub Release v1.0.0!).
 
 ## Why VoltGuard
 Modern 65W–120W fast chargers, fake cables, cheap power banks, and hot summers degrade phone batteries quietly. Most "battery apps" show meaningless `%` bars. VoltGuard replaces a ₹1,200 USB power meter on-device with real hardware telemetry:
@@ -31,8 +31,8 @@ Modern 65W–120W fast chargers, fake cables, cheap power banks, and hot summers
 | **Phase 3** | 60fps zero-alloc `OscilloscopeView` & Live Dashboard UI (28/28 tests) | ✅ Complete |
 | **Phase 4** | Foreground monitoring service (`specialUse`), notifications & Room SQLite | ✅ Complete |
 | **Phase 5** | Battery Health Lab (Coulomb counting) & Session History replay (31/31) | ✅ Complete |
-| **Phase 6** | Piecewise CC→CV ETA predictor, 80% unplug alarm & thermal slope alerts | ⏳ Next |
-| **Phase 7** | 60s Cable/Charger Benchmark, CSV/PNG export, R8 hardening & GitHub Release v1.0 | ⬜ Pending |
+| **Phase 6** | Piecewise CC→CV ETA predictor, 80% unplug alarm & thermal slope alerts (32/32) | ✅ Complete |
+| **Phase 7** | 60s Cable/Charger Benchmark, CSV/PNG export, R8 hardening & GitHub Release v1.0 | ⏳ Next |
 
 ## Documentation
 - [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) — Complete Day-1 architecture, package structure, Gradle blueprint, Room schema, and phase verification gates.

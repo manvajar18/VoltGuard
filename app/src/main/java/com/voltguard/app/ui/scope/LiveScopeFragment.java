@@ -24,6 +24,7 @@ import com.voltguard.app.physics.CcCvPredictor;
 import com.voltguard.app.physics.ThermalSlopeDetector;
 import com.voltguard.app.service.LiveTelemetryHub;
 import com.voltguard.app.ui.settings.RawDiagnosticsActivity;
+import com.voltguard.app.ui.settings.SettingsActivity;
 import java.util.Locale;
 
 /**
@@ -109,6 +110,9 @@ public final class LiveScopeFragment extends Fragment {
     private void wireHeaderAndActions() {
         binding.btnOpenDiagnostics.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), RawDiagnosticsActivity.class)));
+
+        binding.btnOpenSettings.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), SettingsActivity.class)));
 
         binding.btnBgLog.setOnClickListener(v -> {
             if (viewModel.isServiceRunning()) {
@@ -274,12 +278,14 @@ public final class LiveScopeFragment extends Fragment {
         if (snap.charging && eta != null && !eta.indeterminate) {
             binding.tvScopeEta.setVisibility(View.VISIBLE);
             if (eta.ccCvSeconds == 0) {
-                binding.tvScopeEta.setText(R.string.scope_eta_reached);
+                binding.tvScopeEta.setText(getString(R.string.scope_eta_reached_fmt, snap.targetSoc));
             } else {
                 binding.tvScopeEta.setText(getString(
-                        R.string.scope_eta_fmt,
+                        R.string.scope_eta_dynamic_fmt,
+                        snap.targetSoc,
                         formatMinutes(eta.ccCvSeconds),
-                        formatMinutes(eta.linearSeconds)));
+                        formatMinutes(eta.linearSeconds),
+                        snap.ccCvLearned ? "learned" : "est."));
             }
         } else {
             binding.tvScopeEta.setVisibility(View.GONE);

@@ -123,6 +123,22 @@ Every completed phase appends its audit notes, verification gate results, and Gi
 
 ---
 
+## Phase 6 — CC→CV Curve Fitting, Unplug & Thermal Alarms, Settings & OEM Guide
+- **Date:** 2026-12-25
+- **Status:** ✅ Complete (committed & pushed to [manvajar18/VoltGuard](https://github.com/manvajar18/VoltGuard))
+- **Deliverables Added:**
+  - `data/PrefsStore.java` (extended: unplug alarm toggle, `70–95%` target SoC, sound/vibrate toggles, thermal Watch/Warning/Critical presets, learned `CcCvModelParams` persistence)
+  - `service/AlertController.java` (one-shot target-SoC alarm with `3%` hysteresis reset, critical thermal alert with `Snooze 5m` action, API 31+ `VibratorManager` + legacy fallback, silent channels in `VoltGuardApp` so toggles never double-chime)
+  - `service/ChargingMonitorService.java` (wired `AlertController`, `ACTION_SNOOZE_THERMAL`, `ACTION_REFRESH_SETTINGS`, and compact `float[512]` online `CcCvPredictor.fitFromSession()` persistence on session close)
+  - `util/OemBatteryGuide.java` (pure Java, zero `android.*`: Vivo/iQOO, Xiaomi/Redmi/Poco, OnePlus/Oppo/Realme, Samsung, generic Android) + `OemBatteryGuideTest.java` (1 new test)
+  - `ui/settings/SettingsActivity.java` + `res/layout/activity_settings.xml` + `ic_settings.xml` (unplug slider, sound/vibrate switches, thermal preset dialog, CC→CV model readout & reset, tailored OEM guide, App info & Diagnostics shortcuts)
+  - Updated `LiveScopeViewModel.java`, `LiveScopeFragment.java`, `fragment_live_scope.xml` (top-bar Settings icon + dynamic `targetSoc` ETA label showing `learned` vs. `est.`), `LiveTelemetryHub.java`, `VoltGuardApp.java`, `AndroidManifest.xml`, `strings.xml`
+- **Verification Gate Results:**
+  - Pure Java (`0` `.kt`), isolated pure packages (`0` `android.*`), zero `INTERNET` in merged manifest: **PASS**
+  - `gradlew.bat testDebugUnitTest`: **PASS (32/32 tests, 0 failures, 0 errors)**
+  - `gradlew.bat assembleDebug`: **PASS** (`8.74 MB` unminified debug APK, 0 warnings)
+
+---
+
 ## Upcoming Phases
-- [ ] Phase 6 — CC→CV ETA predictor, 80% unplug alarm & thermal slope alerts
 - [ ] Phase 7 — 60s cable benchmark, CSV/PNG export, R8 & GitHub Release v1.0.0

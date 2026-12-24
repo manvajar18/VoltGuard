@@ -30,10 +30,10 @@ import java.util.concurrent.TimeUnit;
  * shared ring buffer while the UI is open.
  */
 public final class LiveScopeViewModel extends AndroidViewModel {
-    private static final float TARGET_SOC_PREVIEW = 80.0f;
     private static final float EWMA_ALPHA = 0.25f;
 
     private final LiveTelemetryHub hub = LiveTelemetryHub.getInstance();
+    private final PrefsStore prefsStore;
     private final BatterySampleReader sampleReader;
     private final OemCalibrationEngine calibrationEngine;
     private final DesignCapacityResolver capacityResolver;
@@ -50,10 +50,10 @@ public final class LiveScopeViewModel extends AndroidViewModel {
 
     public LiveScopeViewModel(@NonNull Application application) {
         super(application);
-        PrefsStore prefs = VoltGuardApp.getRepository(application).getPrefsStore();
+        prefsStore = VoltGuardApp.getRepository(application).getPrefsStore();
         sampleReader = new BatterySampleReader(application);
-        calibrationEngine = new OemCalibrationEngine(prefs);
-        capacityResolver = new DesignCapacityResolver(application, prefs);
+        calibrationEngine = new OemCalibrationEngine(prefsStore);
+        capacityResolver = new DesignCapacityResolver(application, prefsStore);
 
         fallbackSampler.scheduleAtFixedRate(this::previewTick, 0L, 1000L, TimeUnit.MILLISECONDS);
     }
@@ -91,7 +91,8 @@ public final class LiveScopeViewModel extends AndroidViewModel {
                     prev.netPowerW, prev.estWallW, prev.currentMa, prev.voltageMv,
                     prev.tempC, prev.slopeCPerMin, prev.socPct, prev.charging,
                     prev.dualCell, localPaused, false, -1L, 0,
-                    prev.calStatus, prev.thermalLevel, prev.etaTo80));
+                    prev.calStatus, prev.thermalLevel, prev.etaTo80,
+                    prev.targetSoc, prev.ccCvLearned));
         }
     }
 
@@ -146,6 +147,10 @@ public final class LiveScopeViewModel extends AndroidViewModel {
                 cal.getTempC(),
                 cal.socPct);
 
+        int targetSoc = prefsStore.getUnplugTargetSoc();
+        CcCvModelParams modelParams = prefsStore.loadCcCvParams();
+        slopeDetector.setThresholds(prefsStore.getThermalThresholds());
+
         CcCvPredictor.EtaEstimate eta = null;
         if (cal.charging) {
             DesignCapacityResolver.Result cap = capacityResolver.resolve();
@@ -153,10 +158,10 @@ public final class LiveScopeViewModel extends AndroidViewModel {
             float effectiveMa = ewmaChargeCurrentMa > 50f ? ewmaChargeCurrentMa : cal.currentMa;
             eta = CcCvPredictor.estimateEta(
                     cal.socPct,
-                    TARGET_SOC_PREVIEW,
+                    targetSoc,
                     capMah,
                     effectiveMa,
-                    CcCvModelParams.defaultPrior());
+                    modelParams);
         }
 
         hub.postSnapshot(new LiveTelemetryHub.UiSnapshot(
@@ -175,7 +180,9 @@ public final class LiveScopeViewModel extends AndroidViewModel {
                 0,
                 calSnap.status,
                 therm.level,
-                eta));
+                eta,
+                targetSoc,
+                modelParams.sessionCount > 0));
     }
 
     @Override

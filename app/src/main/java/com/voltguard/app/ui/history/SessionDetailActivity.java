@@ -197,7 +197,7 @@ public final class SessionDetailActivity extends AppCompatActivity {
             String csv = CsvFormatter.buildSessionCsv(
                     s.id, s.startSoc, s.endSoc, s.integratedMah, s.estimatedFullMah,
                     s.peakWatts, s.avgWatts, s.maxTempC, s.isDualCell, rows);
-            String fileName = String.format(Locale.US, "voltguard_session_%d.csv", s.id);
+            String fileName = String.format(Locale.US, "voltsecurity_session_%d.csv", s.id);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) {
                     return;
@@ -216,7 +216,7 @@ public final class SessionDetailActivity extends AppCompatActivity {
         if (s == null) {
             return;
         }
-        String fileName = String.format(Locale.US, "voltguard_session_%d.png", s.id);
+        String fileName = String.format(Locale.US, "voltsecurity_session_%d.png", s.id);
         try {
             ShareExportHelper.shareViewPng(this, fileName, binding.detailScope);
         } catch (IOException e) {

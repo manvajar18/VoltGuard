@@ -40,10 +40,10 @@ public final class OemBatteryGuide {
         if (key.contains("samsung")) {
             return new Tip(
                     "Samsung (One UI)",
-                    "Open App info → Battery → Unrestricted, and remove VoltGuard from Deep sleeping apps.");
+                    "Open App info → Battery → Unrestricted, and remove VoltSecurity from Deep sleeping apps.");
         }
         return new Tip(
                 "Android background access",
-                "Open App info → Battery → choose Unrestricted so the OS keeps VoltGuard logging while the screen stays locked.");
+                "Open App info → Battery → choose Unrestricted so the OS keeps VoltSecurity logging while the screen stays locked.");
     }
 }

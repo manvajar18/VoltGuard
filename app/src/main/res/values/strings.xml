@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">VoltGuard</string>
+    <string name="app_name">VoltSecurity</string>
 
     <!-- Bottom navigation -->
     <string name="nav_scope">Scope</string>
@@ -9,7 +9,7 @@
     <string name="nav_history">History</string>
 
     <!-- Live Scope screen -->
-    <string name="scope_title">VoltGuard</string>
+    <string name="scope_title">VoltSecurity</string>
     <string name="scope_subtitle">Live power oscilloscope</string>
     <string name="scope_open_diagnostics">Open hardware diagnostics</string>
     <string name="scope_open_settings">Open settings</string>
@@ -90,7 +90,7 @@
     <string name="charger_profiles_title">Saved profiles</string>
     <string name="charger_empty_title">No saved charger profiles yet</string>
     <string name="charger_empty_desc">Test your known-good charger first, save it as a baseline, then swap only the cable to spot slow or fake leads.</string>
-    <string name="charger_honesty_note">Android cannot read USB-PD E-Marker chips directly. VoltGuard flags weak or fake cables using sustained wattage, voltage sag, and heating slope.</string>
+    <string name="charger_honesty_note">Android cannot read USB-PD E-Marker chips directly. VoltSecurity flags weak or fake cables using sustained wattage, voltage sag, and heating slope.</string>
     <string name="charger_save_title">Save charger profile</string>
     <string name="charger_save_name_hint">Label, for example 65W brick + OEM cable</string>
     <string name="charger_save_watts_hint">Rated watts (optional, for example 65)</string>
@@ -116,7 +116,7 @@
     <string name="history_title">Session history</string>
     <string name="history_subtitle">Tap to replay curve · hold to delete</string>
     <string name="history_empty_title">No saved sessions yet</string>
-    <string name="history_empty_desc">Open Scope and tap Log bg before plugging in a charger. VoltGuard automatically opens, checkpoints, and closes each session.</string>
+    <string name="history_empty_desc">Open Scope and tap Log bg before plugging in a charger. VoltSecurity automatically opens, checkpoints, and closes each session.</string>
     <string name="history_delete_title">Delete session?</string>
     <string name="history_delete_desc">Removes this session summary and all of its raw 1 Hz samples from local storage.</string>
     <string name="history_delete_confirm">Delete</string>

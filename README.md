@@ -16,7 +16,7 @@ Modern 65W–120W fast chargers, fake cables, cheap power banks, and hot summers
 | Decision | Value |
 | :--- | :--- |
 | Language & UI | 100% Pure Java 17 + Material 3 XML + custom 60fps `Canvas` |
-| Package / App ID | `com.voltguard.app` |
+| Package / App ID | `com.manvajar.voltsecurity` (display name: **VoltSecurity**) |
 | `minSdk` | `26` (Android 8.0+) |
 | Runtime Cost & Privacy | ₹0 forever · offline-only · zero `INTERNET` permission |
 | Distribution Target | **GitHub Releases** (direct APK, ₹0; Play Store deferred) |

@@ -19,7 +19,7 @@ public class CsvFormatterTest {
                 7L, 40, 80, 1980.2f, 4950.5f, 18.4f, 14.2f, 37.5f, false,
                 Arrays.asList(r1, r2));
 
-        assertTrue(csv.startsWith("# VoltGuard session=7 start_soc=40 end_soc=80"));
+        assertTrue(csv.startsWith("# VoltSecurity session=7 start_soc=40 end_soc=80"));
         assertTrue(csv.contains("elapsed_s,soc_pct,current_ma,voltage_mv,power_w,temp_c,slope_c_per_min,status,plugged_type\n"));
         assertTrue(csv.contains("0.0,40,2500.5,4120,10.302,31.5,0.250,2,1\n"));
         assertTrue(csv.contains("1.5,41,2400.0,4135,9.924,32.0,0.400,2,1\n"));

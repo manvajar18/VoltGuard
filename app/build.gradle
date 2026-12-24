@@ -7,7 +7,7 @@ android {
     compileSdk 37
 
     defaultConfig {
-        applicationId "com.voltguard.app"
+        applicationId "com.manvajar.voltsecurity"
         minSdk 26
         targetSdk 37
         versionCode 2

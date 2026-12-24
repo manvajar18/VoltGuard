@@ -58,7 +58,7 @@ public final class CsvFormatter {
         StringBuilder sb = new StringBuilder(Math.max(256, (rows == null ? 0 : rows.size()) * 64));
         sb.append(String.format(
                 Locale.US,
-                "# VoltGuard session=%d start_soc=%d end_soc=%d integrated_mah=%.1f est_full_mah=%.1f peak_w=%.2f avg_w=%.2f max_temp_c=%.1f dual_cell=%b\n",
+                "# VoltSecurity session=%d start_soc=%d end_soc=%d integrated_mah=%.1f est_full_mah=%.1f peak_w=%.2f avg_w=%.2f max_temp_c=%.1f dual_cell=%b\n",
                 sessionId,
                 startSoc,
                 endSoc,

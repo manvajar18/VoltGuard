@@ -98,6 +98,7 @@ public final class RawDiagnosticsActivity extends AppCompatActivity {
     }
 
     private void wireControls() {
+        binding.btnBack.setOnClickListener(v -> finish());
         binding.btnEditCapacity.setOnClickListener(v -> showEditCapacityDialog());
         binding.btnAutoDetect.setOnClickListener(v -> {
             calibrationEngine.resetToAutoCalibration();

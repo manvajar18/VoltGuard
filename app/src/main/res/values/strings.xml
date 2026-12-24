@@ -1,11 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VoltGuard</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_scope">Scope</string>
+    <string name="nav_health">Health</string>
+    <string name="nav_charger">Charger</string>
+    <string name="nav_history">History</string>
+
+    <!-- Live Scope screen -->
+    <string name="scope_title">VoltGuard</string>
+    <string name="scope_subtitle">Live power oscilloscope</string>
+    <string name="scope_open_diagnostics">Open hardware diagnostics</string>
+    <string name="scope_net_power_label">Net battery power</string>
+    <string name="scope_wall_fmt">Est. wall draw %1$.1f W</string>
+    <string name="scope_eta_fmt">Est. to 80%%: %1$s (linear %2$s)</string>
+    <string name="scope_eta_reached">At or above 80% target</string>
+    <string name="scope_plug_in_hint">Plug in a charger to measure real wattage</string>
+    <string name="scope_paused">Paused</string>
+    <string name="scope_pause">Pause</string>
+    <string name="scope_resume">Resume</string>
+    <string name="scope_live">Live</string>
+    <string name="scope_scrubbing">Scrubbing</string>
+    <string name="scope_ch_power">Power W</string>
+    <string name="scope_ch_current">Current mA</string>
+    <string name="scope_ch_voltage">Voltage V</string>
+    <string name="scope_ch_slope">Heat °C/min</string>
+    <string name="scope_win_30s">30s</string>
+    <string name="scope_win_2m">2m</string>
+    <string name="scope_win_10m">10m</string>
+    <string name="scope_win_all">Session</string>
+    <string name="scope_slope_label">Heat rate</string>
+    <string name="scope_dual_cell_tag">2S pack</string>
+    <string name="scope_thermal_watch">Watch heat</string>
+    <string name="scope_thermal_warning">High heat</string>
+    <string name="scope_thermal_critical">Critical heat</string>
+
+    <!-- Placeholder tabs -->
+    <string name="tab_health_title">Battery health</string>
+    <string name="tab_health_desc">Arrives in Phase 5. Runs trapezoidal Coulomb counting across full charge sessions to estimate real mAh capacity vs. factory spec.</string>
+    <string name="tab_charger_title">Charger test</string>
+    <string name="tab_charger_desc">Arrives in Phase 7. Benchmarks cables and bricks in 60 seconds using sustained wattage, voltage sag, and thermal slope.</string>
+    <string name="tab_history_title">Session history</string>
+    <string name="tab_history_desc">Arrives in Phases 4 and 5. Saves gap-free charging sessions locally in Room SQLite with zoomable replay and offline CSV export.</string>
+    <string name="tab_open_diagnostics">Open raw diagnostics</string>
+
+    <!-- Diagnostics screen -->
     <string name="diag_title">Diagnostics</string>
     <string name="diag_subtitle">Hardware counters and calibration</string>
-    <string name="diag_section_calibrated">Calibrated reading</string>
-    <string name="diag_section_raw">Raw OS counters</string>
+    <string name="diag_back">Back</string>
     <string name="diag_section_pack">Battery pack</string>
+    <string name="diag_section_raw">Raw OS counters</string>
     <string name="diag_section_calibration">Calibration override</string>
     <string name="diag_net_power_label">Net battery power</string>
     <string name="diag_est_wall_fmt">Est. wall draw %1$.1f W at 88%% efficiency</string>

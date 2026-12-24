@@ -68,8 +68,25 @@ Every completed phase appends its audit notes, verification gate results, and Gi
 
 ---
 
+## Phase 3 — 60fps Oscilloscope & Live Dashboard UI
+- **Date:** 2026-12-24
+- **Status:** ✅ Complete (committed & pushed to [manvajar18/VoltGuard](https://github.com/manvajar18/VoltGuard))
+- **Deliverables Added:**
+  - `ui/scope/TelemetryRingBuffer.java` (pure Java, zero `android.*` imports, fixed 7200-sample primitive circular buffer with zero-alloc `copyWindowInto()` + stride downsampling) + `TelemetryRingBufferTest.java` (3 new tests)
+  - `ui/scope/OscilloscopeView.java` (hardware-accelerated 60fps `Choreographer` Canvas plotter, 4 toggleable channels `Power W / Current mA / Voltage V / Heat °C/min`, auto-ranging Y-axis, dashed `+0.8 °C/min` watch line, pinch-zoom, touch scrub crosshair tooltip, zero allocations inside `onDraw()`, replaced deprecated `scaledDensity` with `TypedValue.applyDimension`)
+  - `ui/scope/LiveScopeViewModel.java` (1 Hz daemon sampler, thermal slope detector, cold-start CC→CV preview ETA to 80%, Pause/Resume)
+  - `ui/scope/LiveScopeFragment.java` + `res/layout/fragment_live_scope.xml` (`unslop` matte-graphite bench layout, channel & window chips, `onHiddenChanged` stops 60fps loop when tab hidden)
+  - `ui/MainActivity.java` + `activity_main.xml` + `menu_bottom_nav.xml` + `PlaceholderTabFragment.java` (4-tab host promoting `MainActivity` to launcher; `RawDiagnosticsActivity` moved to top-bar icon with back arrow)
+  - 6 crisp 1-color vector icons (`ic_tab_scope`, `ic_tab_health`, `ic_tab_charger`, `ic_tab_history`, `ic_diagnostics`, `ic_arrow_back`)
+- **Verification Gate Results:**
+  - Pure Java (`0` `.kt`), isolated `physics/` + `TelemetryRingBuffer` (`0` `android.*`), merged manifest `0` `android.permission.INTERNET`: **PASS**
+  - `gradlew.bat testDebugUnitTest`: **PASS (28/28 tests, 0 failures, 0 errors)**
+  - `gradlew.bat assembleDebug`: **PASS** (`7.42 MB` unminified debug APK, deprecation warning fixed)
+  - Real `vivo V2339` (Android 16 / API 36) install + launch: COLD `1278 ms`, `0` crashes / `0` logcat errors, `dumpsys gfxinfo`: `479` frames rendered, `4` janky (`0.84%`).
+
+---
+
 ## Upcoming Phases
-- [ ] Phase 3 — 60fps `OscilloscopeView` & Live Scope dashboard UI
 - [ ] Phase 4 — Foreground service (`specialUse`), notifications & Room persistence
 - [ ] Phase 5 — Battery Health Lab (Coulomb counting) & Session History
 - [ ] Phase 6 — CC→CV ETA predictor, 80% unplug alarm & thermal slope alerts

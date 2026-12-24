@@ -2,7 +2,7 @@
 
 **Charger, Cable Tester & Real Battery Physics Lab for Android** — 100% pure Java, ₹0 to build and run forever, zero cloud, zero `INTERNET` permission.
 
-> **Current Status:** Phase 2 Complete (`BatteryManager` reader, `PrefsStore`, `OemCalibrationEngine`, `DesignCapacityResolver`, unslop graphite Daylight/Dark tokens, and live `RawDiagnosticsActivity` launcher; **25/25 tests green**, zero `INTERNET` in merged manifest). Next up: Phase 3 (60fps `OscilloscopeView` & Live Dashboard UI).
+> **Current Status:** Phase 3 Complete (`TelemetryRingBuffer`, zero-alloc 60fps `OscilloscopeView` Canvas plotter, `LiveScopeViewModel`, `LiveScopeFragment`, `MainActivity` 4-tab matte-graphite shell; **28/28 tests green**, zero warnings, zero `INTERNET` in merged manifest). Next up: Phase 4 (Foreground Monitoring Service `specialUse`, Room SQLite & Retention).
 
 ## Why VoltGuard
 Modern 65W–120W fast chargers, fake cables, cheap power banks, and hot summers degrade phone batteries quietly. Most "battery apps" show meaningless `%` bars. VoltGuard replaces a ₹1,200 USB power meter on-device with real hardware telemetry:
@@ -28,8 +28,8 @@ Modern 65W–120W fast chargers, fake cables, cheap power banks, and hot summers
 | **Phase 0** | Toolchain audit, Git repo, frozen architecture & design tokens | ✅ Complete |
 | **Phase 1** | Pure-Java Gradle skeleton (AGP `9.5.3`), `physics/` engine & JUnit 4 suite (25/25) | ✅ Complete |
 | **Phase 2** | `BatteryManager` reader, OEM `μA`/`mA` + sign + `2S` auto-calibration & Raw Diagnostics | ✅ Complete |
-| **Phase 3** | 60fps zero-alloc `OscilloscopeView` & Live Dashboard UI | ⏳ Next |
-| **Phase 4** | Foreground monitoring service (`specialUse`), notifications & Room SQLite | ⬜ Pending |
+| **Phase 3** | 60fps zero-alloc `OscilloscopeView` & Live Dashboard UI (28/28 tests) | ✅ Complete |
+| **Phase 4** | Foreground monitoring service (`specialUse`), notifications & Room SQLite | ⏳ Next |
 | **Phase 5** | Battery Health Lab (Coulomb counting) & Session History replay | ⬜ Pending |
 | **Phase 6** | Piecewise CC→CV ETA predictor, 80% unplug alarm & thermal slope alerts | ⬜ Pending |
 | **Phase 7** | 60s Cable/Charger Benchmark, CSV/PNG export, R8 hardening & GitHub Release v1.0 | ⬜ Pending |
